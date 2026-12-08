@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --color-mustard: #f2b705;
+  --color-ketchup: #d93b1f;
+  --color-char: #1c1a17;
+  --color-paper: #f4ede1;
+  --color-pickle: #6e8b3d;
+}
+
+@theme inline {
+  --font-display: var(--font-anton);
+  --font-sans: var(--font-archivo);
+  --font-mono: var(--font-dm-mono);
+  --font-hand: var(--font-caveat);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-paper font-sans text-char;
+  }
+
+  ::selection {
+    @apply bg-mustard text-char;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
