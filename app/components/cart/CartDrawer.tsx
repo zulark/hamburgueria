@@ -7,7 +7,7 @@ import { cart, useCart, type CartState } from "@/app/lib/cart";
 import { cn } from "@/app/lib/cn";
 import { formatPrice } from "@/app/lib/format";
 import { getOpenStatus } from "@/app/lib/hours";
-import { cartSummary } from "@/app/lib/pricing";
+import { cartSummary } from "@/app/lib/order";
 import { buildOrderMessage, whatsappUrl } from "@/app/lib/whatsapp";
 import type { OrderType } from "@/app/types/cart";
 import { CartLineRow } from "./CartLineRow";

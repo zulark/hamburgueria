@@ -1,8 +1,7 @@
-import { addons, menu } from "@/app/data/menu";
 import { contact } from "@/app/data/site";
 import type { CartState } from "@/app/lib/cart";
 import { formatPrice } from "@/app/lib/format";
-import { cartSummary, lineTotal } from "@/app/lib/pricing";
+import { cartSummary, describeLine, lineTotal } from "@/app/lib/order";
 
 const orderTypeLabel = {
   delivery: "Delivery",
@@ -12,13 +11,12 @@ const orderTypeLabel = {
 
 export function buildOrderMessage({ lines, orderType, name, address, table }: CartState) {
   const items = lines.flatMap((line) => {
-    const item = menu.find((entry) => entry.id === line.itemId);
-    if (!item) return [];
-    const title = `${line.quantity}x ${item.name}${line.option ? ` (${line.option})` : ""}`;
-    const extras = line.addonIds.map((id) => addons.find((addon) => addon.id === id)?.name).filter(Boolean);
+    const described = describeLine(line);
+    if (!described) return [];
+    const title = `${line.quantity}x ${described.name}${described.option ? ` (${described.option})` : ""}`;
     return [
       `${title}: ${formatPrice(lineTotal(line))}`,
-      ...(extras.length ? [`   + ${extras.join(", ")}`] : []),
+      ...described.details.map((detail) => `   ${detail}`),
       ...(line.note ? [`   Obs: ${line.note}`] : []),
     ];
   });

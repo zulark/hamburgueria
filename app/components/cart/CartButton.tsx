@@ -1,7 +1,8 @@
 "use client";
 
 import { cart, useCart } from "@/app/lib/cart";
-import { cartSummary, countLabel } from "@/app/lib/pricing";
+import { cartSummary } from "@/app/lib/order";
+import { countLabel } from "@/app/lib/pricing";
 
 export function CartButton() {
   const { lines } = useCart();

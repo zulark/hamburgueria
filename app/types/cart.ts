@@ -1,3 +1,5 @@
+import type { CustomBurger } from "@/app/types/builder";
+
 export type OrderType = "delivery" | "retirada" | "mesa";
 
 export interface CartLine {
@@ -6,6 +8,7 @@ export interface CartLine {
   addonIds: string[];
   option?: string;
   note?: string;
+  custom?: CustomBurger;
 }
 
 export interface CartEntry extends CartLine {

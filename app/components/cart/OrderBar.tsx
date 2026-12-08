@@ -4,7 +4,8 @@ import { Button, ButtonLink } from "@/app/components/ui/Button";
 import { Container } from "@/app/components/ui/Container";
 import { cart, useCart } from "@/app/lib/cart";
 import { formatPrice } from "@/app/lib/format";
-import { cartSummary, countLabel } from "@/app/lib/pricing";
+import { cartSummary } from "@/app/lib/order";
+import { countLabel } from "@/app/lib/pricing";
 
 export function OrderBar() {
   const { lines, orderType, table } = useCart();

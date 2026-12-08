@@ -1,27 +1,28 @@
 "use client";
 
-import { addons, menu } from "@/app/data/menu";
 import { cart } from "@/app/lib/cart";
 import { formatPrice } from "@/app/lib/format";
-import { lineTotal } from "@/app/lib/pricing";
+import { describeLine, lineTotal } from "@/app/lib/order";
 import type { CartEntry } from "@/app/types/cart";
 
 export function CartLineRow({ line }: { line: CartEntry }) {
-  const item = menu.find((entry) => entry.id === line.itemId);
+  const item = describeLine(line);
   if (!item) return null;
-
-  const extras = line.addonIds.map((id) => addons.find((addon) => addon.id === id)?.name).filter(Boolean);
 
   return (
     <li className="flex gap-4 border-b border-char/10 py-4">
       <div className="min-w-0 flex-1">
         <p className="font-bold">
           {item.name}
-          {line.option && <span className="font-normal text-char/60"> ({line.option})</span>}
+          {item.option && <span className="font-normal text-char/60"> ({item.option})</span>}
         </p>
-        {extras.length > 0 && <p className="text-sm text-char/60">+ {extras.join(", ")}</p>}
+        {item.details.map((detail) => (
+          <p key={detail} className="text-sm text-char/60">
+            {detail}
+          </p>
+        ))}
         {line.note && <p className="text-sm italic text-char/60">“{line.note}”</p>}
-        <div className="mt-3 flex items-center rounded-full border-2 border-char/15 self-start w-fit">
+        <div className="mt-3 flex w-fit items-center rounded-full border-2 border-char/15">
           <button
             type="button"
             onClick={() => cart.setQuantity(line.key, line.quantity - 1)}

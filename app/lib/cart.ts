@@ -67,7 +67,8 @@ function update(patch: Partial<CartState>) {
 }
 
 function lineKey(line: CartLine) {
-  return [line.itemId, [...line.addonIds].sort().join(","), line.option ?? "", line.note ?? ""].join("|");
+  const custom = line.custom ? [line.custom.name.trim(), line.custom.bread, ...line.custom.layers].join(",") : "";
+  return [line.itemId, [...line.addonIds].sort().join(","), line.option ?? "", line.note ?? "", custom].join("|");
 }
 
 export const cart = {
