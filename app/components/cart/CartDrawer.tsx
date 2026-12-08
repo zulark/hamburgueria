@@ -73,7 +73,7 @@ function CartContent({ state }: { state: CartState }) {
 
       {lines.length === 0 ? (
         <div className="flex flex-1 flex-col items-start justify-center gap-5 p-6">
-          <p className="text-xl">Tá vazio aqui. A chapa tá quente, hein.</p>
+          <p className="text-xl">Tá vazio aqui. A brasa tá acesa, hein.</p>
           <ButtonLink href="/#cardapio" onClick={cart.close}>
             Ver cardápio
           </ButtonLink>
@@ -154,7 +154,7 @@ function CartContent({ state }: { state: CartState }) {
 
               {!status.open && (
                 <p className="rounded-2xl bg-mustard/30 px-4 py-3">
-                  A chapa tá descansando. {status.label}. Dá pra mandar o pedido, a gente responde quando abrir.
+                  A brasa tá apagada. {status.label}. Dá pra mandar o pedido, a gente responde quando abrir.
                 </p>
               )}
             </div>

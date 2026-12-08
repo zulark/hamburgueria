@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { CartEntry, CartLine, OrderType } from "@/app/types/cart";
 
-const STORAGE_KEY = "chapa47:pedido";
+const STORAGE_KEY = "brasa41:pedido";
 const MAX_QUANTITY = 20;
 
 export interface CartState {
@@ -83,7 +83,7 @@ export const cart = {
           )
         : [...lines, { ...line, key }],
     });
-    cart.notify(`Foi pra chapa: ${line.quantity}x ${label}`);
+    cart.notify(`Foi pra brasa: ${line.quantity}x ${label}`);
   },
   setQuantity(key: string, quantity: number) {
     const lines = getSnapshot().lines;

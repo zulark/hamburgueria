@@ -8,7 +8,7 @@ import { asset } from "@/app/lib/paths";
 
 const BurgerScene = dynamic(() => import("./scene/BurgerScene"), {
   ssr: false,
-  loading: () => <Message>Esquentando a chapa…</Message>,
+  loading: () => <Message>Acendendo a brasa…</Message>,
 });
 
 let webglSupport: boolean | undefined;
@@ -61,7 +61,7 @@ export function BurgerStage({ bread, layers }: BurgerStageProps) {
       ) : near ? (
         <BurgerScene bread={bread} layers={layers} active={visible} />
       ) : (
-        <Message>Esquentando a chapa…</Message>
+        <Message>Acendendo a brasa…</Message>
       )}
       {webgl && near && (
         <p className="pointer-events-none absolute right-4 top-3 text-xs text-char/50">Arrasta pro lado pra girar</p>

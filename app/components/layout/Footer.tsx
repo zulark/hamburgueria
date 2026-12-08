@@ -9,7 +9,7 @@ export function Footer() {
         <div className="flex flex-col gap-3">
           <Logo />
           <p className="max-w-sm text-sm text-paper/60">
-            Marca fictícia, criada para portfólio. Fotos de Jonathan Borba no Pexels.
+            Marca fictícia, criada para portfólio. Fotos de Jonathan Borba e vídeos de Italo Bicca e Florian Delée, no Pexels.
           </p>
         </div>
         <a

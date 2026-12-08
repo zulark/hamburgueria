@@ -20,11 +20,11 @@ const archivo = Archivo({
 
 export const metadata: Metadata = {
   title: {
-    default: "CHAPA 47 · Smash Burgers",
-    template: "%s · CHAPA 47",
+    default: "BRASA 41 · Burger na brasa",
+    template: "%s · BRASA 41",
   },
   description:
-    "Smash burger sem caô.",
+    "Burger na brasa sem caô.",
 };
 
 export const viewport: Viewport = {

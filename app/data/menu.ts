@@ -1,7 +1,7 @@
 import type { Addon, Category, MenuItem } from "@/app/types/menu";
 
 export const categories: Category[] = [
-  { id: "smash", name: "Smash da casa" },
+  { id: "burgers", name: "Burgers na brasa" },
   { id: "acompanhamentos", name: "Acompanhamentos" },
   { id: "bebidas", name: "Bebidas" },
   { id: "sobremesas", name: "Sobremesas" },
@@ -9,28 +9,28 @@ export const categories: Category[] = [
 
 export const menu: MenuItem[] = [
   {
-    id: "classico-47",
-    category: "smash",
-    name: "Clássico 47",
-    description: "Brioche, 1 smash de 90 g e cheddar derretido. O começo de tudo.",
+    id: "classico-41",
+    category: "burgers",
+    name: "Clássico 41",
+    description: "Brioche, blend de 160 g e cheddar derretido. O começo de tudo.",
     price: 2900,
     tags: ["mais-pedido"],
-    image: { src: "/images/menu/classico-47.webp", width: 900, height: 619 },
+    image: { src: "/images/menu/classico-41.webp", width: 900, height: 619 },
   },
   {
     id: "cheddar-bacon",
-    category: "smash",
+    category: "burgers",
     name: "Cheddar Bacon",
-    description: "Smash, cheddar e bacon crocante saindo pelas bordas.",
+    description: "Blend, cheddar e bacon crocante saindo pelas bordas.",
     price: 3600,
     tags: [],
     image: { src: "/images/menu/cheddar-bacon.webp", width: 900, height: 468 },
   },
   {
     id: "bacon-jam",
-    category: "smash",
+    category: "burgers",
     name: "Bacon Jam",
-    description: "Smash, cheddar, geleia de bacon, cebola crispy e maionese da casa.",
+    description: "Blend, cheddar, geleia de bacon, cebola crispy e maionese da casa.",
     price: 4200,
     tags: ["mais-pedido"],
     dishOfTheDay: true,
@@ -38,27 +38,27 @@ export const menu: MenuItem[] = [
   },
   {
     id: "fogo",
-    category: "smash",
+    category: "burgers",
     name: "Fogo",
-    description: "Smash, cheddar, cebola roxa, tomate, alface e maionese de chipotle.",
+    description: "Blend, cheddar, cebola roxa, tomate, alface e maionese de chipotle.",
     price: 4000,
     tags: ["picante"],
     image: { src: "/images/menu/fogo.webp", width: 900, height: 727 },
   },
   {
     id: "trufado",
-    category: "smash",
+    category: "burgers",
     name: "Trufado",
-    description: "Pão australiano, smash, queijo prato, cogumelos na manteiga, bacon, rúcula e maionese trufada.",
+    description: "Pão australiano, blend, queijo prato, cogumelos na manteiga, bacon, rúcula e maionese trufada.",
     price: 4400,
     tags: ["novo"],
     image: { src: "/images/menu/trufado.webp", width: 900, height: 595 },
   },
   {
     id: "horta",
-    category: "smash",
+    category: "burgers",
     name: "Horta",
-    description: "Smash, queijo prato, bacon, picles, cebola roxa, tomate, alface e maionese de ervas.",
+    description: "Blend, queijo prato, bacon, picles, cebola roxa, tomate, alface e maionese de ervas.",
     price: 3900,
     tags: [],
     image: { src: "/images/menu/horta.webp", width: 900, height: 840 },
@@ -138,7 +138,7 @@ export const menu: MenuItem[] = [
 ];
 
 export const addons: Addon[] = [
-  { id: "smash-extra", name: "Smash extra", price: 1300 },
+  { id: "blend-extra", name: "Blend extra", price: 1300 },
   { id: "bacon", name: "Bacon", price: 600 },
   { id: "cheddar", name: "Cheddar", price: 400 },
   { id: "ovo", name: "Ovo", price: 400 },

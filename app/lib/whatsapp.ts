@@ -29,7 +29,7 @@ export function buildOrderMessage({ lines, orderType, name, address, table }: Ca
         : [];
 
   return [
-    "*Pedido CHAPA 47*",
+    "*Pedido BRASA 41*",
     "",
     `Nome: ${name.trim()}`,
     `Tipo: ${orderTypeLabel[orderType]}`,

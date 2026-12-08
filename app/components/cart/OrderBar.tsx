@@ -17,7 +17,7 @@ export function OrderBar() {
       <Container className="flex items-center justify-between gap-4">
         {count === 0 ? (
           <>
-            <p className="text-sm text-paper/80">{tableLabel ? `${tableLabel}. Bora pedir?` : "Tá vazio aqui. A chapa tá quente, hein."}</p>
+            <p className="text-sm text-paper/80">{tableLabel ? `${tableLabel}. Bora pedir?` : "Tá vazio aqui. A brasa tá acesa, hein."}</p>
             <ButtonLink href="/#cardapio" variant="mustard" className="shrink-0 px-5 py-2.5 text-sm">
               Ver cardápio
             </ButtonLink>

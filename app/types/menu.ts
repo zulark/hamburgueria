@@ -1,4 +1,4 @@
-export type CategoryId = "smash" | "acompanhamentos" | "bebidas" | "sobremesas";
+export type CategoryId = "burgers" | "acompanhamentos" | "bebidas" | "sobremesas";
 
 export type Tag = "veggie" | "picante" | "mais-pedido" | "novo";
 

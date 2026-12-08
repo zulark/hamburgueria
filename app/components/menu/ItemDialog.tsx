@@ -47,7 +47,7 @@ function ItemForm({ item, onClose, onAdd }: ItemFormProps) {
   const [option, setOption] = useState(item.options?.[0]);
   const [note, setNote] = useState("");
 
-  const acceptsAddons = item.category === "smash";
+  const acceptsAddons = item.category === "burgers";
   const total = unitPrice(item, addonIds) * quantity;
 
   const toggleAddon = (id: string) =>
@@ -182,7 +182,7 @@ function ItemForm({ item, onClose, onAdd }: ItemFormProps) {
               type="submit"
               className="flex flex-1 items-center justify-between gap-2 whitespace-nowrap rounded-full bg-ketchup px-5 py-3 font-bold text-paper transition hover:bg-char active:scale-95"
             >
-              <span>Manda pra chapa</span>
+              <span>Manda pra brasa</span>
               <span className="tabular-nums">{formatPrice(total)}</span>
             </button>
           </>

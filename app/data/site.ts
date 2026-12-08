@@ -1,9 +1,9 @@
 import type { FaqItem, NavLink, OpeningHours, Review } from "@/app/types/site";
 
 export const contact = {
-  whatsapp: "5541999990047",
-  whatsappLabel: "(41) 99999-0047",
-  instagram: "chapa47.smash",
+  whatsapp: "5541999990041",
+  whatsappLabel: "(41) 99999-0041",
+  instagram: "brasa41",
   neighborhood: "São Francisco, Curitiba",
   github: "https://github.com/zulark/hamburgueria",
 };
@@ -25,10 +25,11 @@ export const openingHours: OpeningHours[] = [
 ];
 
 export const marqueePhrases = [
-  "Smash",
+  "Na brasa",
+  "Carvão de verdade",
+  "Blend de 160 g",
   "Cheddar",
   "Brioche na manteiga",
-  "Casquinha crocante",
   "Molho da casa",
   "São Francisco",
   "Desde 2021",
@@ -37,7 +38,7 @@ export const marqueePhrases = [
 export const faq: FaqItem[] = [
   {
     question: "Tem opção vegetariana?",
-    answer: "Tem. No montador dá pra trocar a carne por smash de grão-de-bico em qualquer combinação.",
+    answer: "Tem. No montador dá pra trocar a carne por burger de grão-de-bico em qualquer combinação.",
   },
   {
     question: "Aceita cartão?",
@@ -45,7 +46,7 @@ export const faq: FaqItem[] = [
   },
   {
     question: "Faz evento?",
-    answer: "Faz. Chama no WhatsApp e a gente conversa sobre levar a chapa.",
+    answer: "Faz. Chama no WhatsApp e a gente conversa sobre levar a churrasqueira.",
   },
   {
     question: "Tem estacionamento?",
@@ -62,7 +63,7 @@ export const reviews: Review[] = [
   },
   {
     handle: "rafa.cwb",
-    text: "Melhor casquinha do São Francisco, e olha que eu testei todas, piá.",
+    text: "Melhor ponto de carne do São Francisco, e olha que eu testei todos, piá.",
     when: "5 d",
     likes: 112,
   },
@@ -74,7 +75,7 @@ export const reviews: Review[] = [
   },
   {
     handle: "pedro.hq",
-    text: "Fui de Clássico 47. Simples, rápido, sumiu em três mordidas.",
+    text: "Fui de Clássico 41. Simples, suculento, sumiu em quatro mordidas.",
     when: "1 sem",
     likes: 21,
   },

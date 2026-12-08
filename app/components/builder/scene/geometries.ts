@@ -68,6 +68,16 @@ function irregularDisc(radius: number, height: number, seed: number, amount: num
   return sitOnFloor(geometry);
 }
 
+function grillMarks(radius: number, height: number) {
+  const bars = [-0.6, -0.2, 0.2, 0.6].map((offset) => {
+    const length = 2 * Math.sqrt(radius ** 2 - offset ** 2) * 0.86;
+    const bar = new BoxGeometry(length, 0.014, 0.1);
+    bar.translate(0, height + 0.006, offset);
+    return bar;
+  });
+  return mergeGeometries(bars).rotateY(0.55);
+}
+
 function bunBottom(): BufferGeometry {
   const profile = [
     [0, 0],
@@ -117,11 +127,11 @@ function cheese(): BufferGeometry {
     const x = position.getX(index);
     const z = position.getZ(index);
     const distance = Math.hypot(x, z);
-    const droop = distance > 1.05 ? (distance - 1.05) ** 2 * 1.1 : 0;
+    const droop = distance > 1.2 ? (distance - 1.2) ** 2 * 0.75 : 0;
     position.setY(index, position.getY(index) - droop);
   }
   geometry.computeVertexNormals();
-  return sitOnFloor(geometry);
+  return geometry.translate(0, 0.025, 0);
 }
 
 function bacon(): BufferGeometry {
@@ -216,7 +226,7 @@ function lettuce(seed: number) {
     );
   }
   geometry.computeVertexNormals();
-  return sitOnFloor(geometry);
+  return geometry;
 }
 
 function tomatoes() {
@@ -240,10 +250,22 @@ function yolk() {
 
 function build(id: string, color: string): IngredientModel {
   switch (id) {
-    case "smash":
-      return { height: 0.26, parts: [{ geometry: irregularDisc(1.32, 0.26, 3, 0.08), color }] };
+    case "blend":
+      return {
+        height: 0.44,
+        parts: [
+          { geometry: irregularDisc(1.26, 0.44, 3, 0.035), color },
+          { geometry: grillMarks(1.22, 0.44), color: "#24140c" },
+        ],
+      };
     case "grao-de-bico":
-      return { height: 0.28, parts: [{ geometry: irregularDisc(1.25, 0.28, 5, 0.04), color }] };
+      return {
+        height: 0.4,
+        parts: [
+          { geometry: irregularDisc(1.22, 0.4, 5, 0.03), color },
+          { geometry: grillMarks(1.18, 0.4), color: "#5a3a1a" },
+        ],
+      };
     case "cheddar":
     case "prato":
     case "pepper-jack":

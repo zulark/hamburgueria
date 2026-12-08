@@ -17,8 +17,8 @@ export const ingredients: Ingredient[] = [
   { id: "australiano", group: "pao", name: "Australiano", price: 1200, color: "#6b3a22" },
   { id: "sem-gluten", group: "pao", name: "Sem glúten", price: 1400, color: "#e8bd7a" },
 
-  { id: "smash", group: "carne", name: "Smash 90 g", price: 1300, color: "#5c3524" },
-  { id: "grao-de-bico", group: "carne", name: "Smash de grão-de-bico", price: 1300, color: "#b98b4e" },
+  { id: "blend", group: "carne", name: "Blend 160 g", price: 1300, color: "#5c3524" },
+  { id: "grao-de-bico", group: "carne", name: "Burger de grão-de-bico", price: 1300, color: "#b98b4e" },
 
   { id: "cheddar", group: "queijo", name: "Cheddar", price: 400, color: "#f29e0c" },
   { id: "prato", group: "queijo", name: "Queijo prato", price: 400, color: "#f6d55c" },
@@ -42,5 +42,5 @@ export const ingredients: Ingredient[] = [
 export const defaultBurger = {
   name: "",
   bread: "brioche",
-  layers: ["molho-casa", "smash", "cheddar"],
+  layers: ["molho-casa", "blend", "cheddar"],
 };

@@ -47,7 +47,7 @@ export function burgerPrice({ bread, layers }: Omit<CustomBurger, "name">) {
 
 export function addBlocker(layers: string[], id: string) {
   if (layers.length >= MAX_LAYERS) return "Limite de adicionais.";
-  if (groupOf(id) === "carne" && countGroup(layers, "carne") >= MAX_PATTIES) return "Quatro carnes é o limite da chapa.";
+  if (groupOf(id) === "carne" && countGroup(layers, "carne") >= MAX_PATTIES) return "Quatro carnes é o limite da grelha.";
   return null;
 }
 

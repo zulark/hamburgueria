@@ -37,8 +37,8 @@ export function MenuExplorer() {
     140,
   );
 
-  const burgers = groups.find((group) => group.category.id === "smash");
-  const extras = groups.filter((group) => group.category.id !== "smash");
+  const burgers = groups.find((group) => group.category.id === "burgers");
+  const extras = groups.filter((group) => group.category.id !== "burgers");
   const isFiltering = query.trim() !== "" || tag !== null;
 
   return (
@@ -56,7 +56,7 @@ export function MenuExplorer() {
 
         {groups.length === 0 && (
           <div className="mt-16 flex flex-col items-start gap-4">
-            <p className="text-xl">Nada com esse nome na chapa.</p>
+            <p className="text-xl">Nada com esse nome na grelha.</p>
             <button
               type="button"
               onClick={() => {
@@ -71,7 +71,7 @@ export function MenuExplorer() {
         )}
 
         {burgers && (
-          <div id="smash" className="mt-16 scroll-mt-32">
+          <div id="burgers" className="mt-16 scroll-mt-32">
             <h2 className="font-display text-4xl uppercase sm:text-5xl">{burgers.category.name}</h2>
             <ul className="mt-10 grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
               {burgers.items.map((item) => (

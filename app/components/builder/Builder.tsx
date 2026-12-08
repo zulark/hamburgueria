@@ -62,7 +62,7 @@ export function Builder() {
               value={state.name}
               onChange={(event) => dispatch({ type: "name", value: event.target.value })}
               maxLength={40}
-              placeholder="O lanche do Felipe"
+              placeholder="Nome do lanche"
               className="rounded-2xl border-2 border-paper/20 bg-transparent px-4 py-3 placeholder:text-paper/40 focus:border-mustard focus:outline-none"
             />
           </label>
@@ -76,7 +76,7 @@ export function Builder() {
               disabled={Boolean(blocker)}
               className="rounded-full bg-ketchup px-6 py-3 font-bold text-paper transition hover:bg-paper hover:text-char active:scale-95 disabled:pointer-events-none disabled:opacity-40"
             >
-              Manda pra chapa
+              Manda pra brasa
             </button>
           </div>
           {blocker && <p className="text-sm text-paper/70">{blocker}</p>}
