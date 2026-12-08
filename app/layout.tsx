@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Archivo, Caveat, DM_Mono } from "next/font/google";
+import { Anton, Archivo } from "next/font/google";
+import { OrderBar } from "./components/cart/OrderBar";
+import { Footer } from "./components/layout/Footer";
+import { Header } from "./components/layout/Header";
 import "./globals.css";
 
 const anton = Anton({
@@ -13,21 +16,13 @@ const archivo = Archivo({
   subsets: ["latin"],
 });
 
-const dmMono = DM_Mono({
-  variable: "--font-dm-mono",
-  weight: ["400", "500"],
-  subsets: ["latin"],
-});
-
-const caveat = Caveat({
-  variable: "--font-caveat",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "CHAPA 47 · Smash Burgers",
+  title: {
+    default: "CHAPA 47 · Smash Burgers",
+    template: "%s · CHAPA 47",
+  },
   description:
-    "Smash burger amassado na chapa no São Francisco, Curitiba. Monte o seu lanche em 3D e peça pelo WhatsApp.",
+    "Smash burger sem caô.",
 };
 
 export const viewport: Viewport = {
@@ -38,9 +33,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${anton.variable} ${archivo.variable} ${dmMono.variable} ${caveat.variable} h-full antialiased`}
+      className={`${anton.variable} ${archivo.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <Header />
+        <main className="flex-1">{children}</main>
+        <Footer />
+        <OrderBar />
+      </body>
     </html>
   );
 }

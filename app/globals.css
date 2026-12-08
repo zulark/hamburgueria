@@ -6,13 +6,22 @@
   --color-char: #1c1a17;
   --color-paper: #f4ede1;
   --color-pickle: #6e8b3d;
+
+  --text-mega: clamp(4rem, 15vw, 10rem);
+  --text-mega--line-height: 0.9;
+
+  --animate-marquee: marquee 30s linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
 }
 
 @theme inline {
   --font-display: var(--font-anton);
   --font-sans: var(--font-archivo);
-  --font-mono: var(--font-dm-mono);
-  --font-hand: var(--font-caveat);
 }
 
 @layer base {
@@ -26,7 +35,7 @@
   }
 
   ::selection {
-    @apply bg-mustard text-char;
+    @apply bg-ketchup text-paper;
   }
 
   @media (prefers-reduced-motion: reduce) {

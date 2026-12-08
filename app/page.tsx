@@ -1,12 +1,22 @@
+import { BuilderSection } from "./components/sections/BuilderSection";
+import { Hero } from "./components/sections/Hero";
+import { HowItsMade } from "./components/sections/HowItsMade";
+import { Info } from "./components/sections/Info";
+import { MenuSection } from "./components/sections/MenuSection";
+import { Reviews } from "./components/sections/Reviews";
+import { Marquee } from "./components/ui/Marquee";
+import { marqueePhrases } from "./data/site";
+
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 bg-char p-8 text-center text-paper">
-      <h1 className="font-display text-6xl uppercase sm:text-8xl">
-        Chapa <span className="text-mustard">47</span>
-      </h1>
-      <p className="max-w-md text-lg">Amassado na chapa. Montado do seu jeito.</p>
-      <p className="font-mono text-ketchup">R$ 29,00</p>
-      <p className="font-hand text-3xl text-pickle">o mais pedido!</p>
-    </main>
+    <>
+      <Hero />
+      <Marquee items={marqueePhrases} className="bg-ketchup text-paper" />
+      <MenuSection />
+      <HowItsMade />
+      <BuilderSection />
+      <Reviews />
+      <Info />
+    </>
   );
 }
