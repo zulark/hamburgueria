@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { CloseButton, Sheet } from "@/app/components/ui/Sheet";
 import { addons } from "@/app/data/menu";
+import { cart } from "@/app/lib/cart";
 import { cn } from "@/app/lib/cn";
 import { formatPrice } from "@/app/lib/format";
 import { asset } from "@/app/lib/paths";
@@ -13,39 +15,23 @@ import type { MenuItem } from "@/app/types/menu";
 interface ItemDialogProps {
   item: MenuItem | null;
   onClose: () => void;
-  onAdd: (line: CartLine) => void;
 }
 
-export function ItemDialog({ item, onClose, onAdd }: ItemDialogProps) {
-  const ref = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (item && !dialog.open) dialog.showModal();
-    if (!item && dialog.open) dialog.close();
-  }, [item]);
-
+export function ItemDialog({ item, onClose }: ItemDialogProps) {
   return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      onClick={(event) => event.target === event.currentTarget && onClose()}
-      aria-labelledby="item-dialog-titulo"
-      className="mt-auto w-full max-w-full overflow-hidden rounded-t-3xl bg-paper text-char backdrop:animate-fade-in backdrop:bg-char/70 open:flex open:animate-sheet-in open:flex-col sm:m-auto sm:max-w-lg sm:rounded-3xl"
-    >
+    <Sheet open={item !== null} onClose={onClose} labelledBy="item-dialog-titulo">
       {item && (
         <ItemForm
           key={item.id}
           item={item}
           onClose={onClose}
           onAdd={(line) => {
-            onAdd(line);
+            cart.add(line, item.name);
             onClose();
           }}
         />
       )}
-    </dialog>
+    </Sheet>
   );
 }
 
@@ -87,16 +73,7 @@ function ItemForm({ item, onClose, onAdd }: ItemFormProps) {
               className="h-44 w-auto -mb-6 sm:h-52"
             />
           )}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-paper/10 text-paper transition hover:bg-paper hover:text-char"
-          >
-            <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2.5}>
-              <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
-            </svg>
-          </button>
+          <CloseButton onClick={onClose} className="absolute right-4 top-4 bg-paper/10 text-paper hover:bg-paper hover:text-char" />
         </div>
 
         <div className={cn("flex flex-col gap-6 p-6", item.image && "pt-10")}>

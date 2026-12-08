@@ -1,6 +1,5 @@
 import { BuilderSection } from "./components/sections/BuilderSection";
 import { Hero } from "./components/sections/Hero";
-import { HowItsMade } from "./components/sections/HowItsMade";
 import { Info } from "./components/sections/Info";
 import { MenuSection } from "./components/sections/MenuSection";
 import { Reviews } from "./components/sections/Reviews";
@@ -13,7 +12,6 @@ export default function Home() {
       <Hero />
       <Marquee items={marqueePhrases} className="bg-ketchup text-paper" />
       <MenuSection />
-      <HowItsMade />
       <BuilderSection />
       <Reviews />
       <Info />

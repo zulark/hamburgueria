@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { Container } from "@/app/components/ui/Container";
 import { categories, menu } from "@/app/data/menu";
 import { matchesItem } from "@/app/lib/search";
-import type { CartLine } from "@/app/types/cart";
 import type { MenuItem, Tag } from "@/app/types/menu";
 import { BurgerCard } from "./BurgerCard";
 import { CategoryTabs } from "./CategoryTabs";
@@ -16,11 +15,7 @@ import { useActiveCategory } from "./useActiveCategory";
 
 const dishOfTheDay = menu.find((item) => item.dishOfTheDay && !item.soldOut);
 
-interface MenuExplorerProps {
-  onAdd?: (line: CartLine) => void;
-}
-
-export function MenuExplorer({ onAdd = () => {} }: MenuExplorerProps) {
+export function MenuExplorer() {
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState<Tag | null>(null);
   const [selected, setSelected] = useState<MenuItem | null>(null);
@@ -101,7 +96,7 @@ export function MenuExplorer({ onAdd = () => {} }: MenuExplorerProps) {
         )}
       </Container>
 
-      <ItemDialog item={selected} onClose={() => setSelected(null)} onAdd={onAdd} />
+      <ItemDialog item={selected} onClose={() => setSelected(null)} />
     </>
   );
 }

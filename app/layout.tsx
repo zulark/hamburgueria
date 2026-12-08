@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Archivo } from "next/font/google";
+import { CartDrawer } from "./components/cart/CartDrawer";
+import { CartToast } from "./components/cart/CartToast";
 import { OrderBar } from "./components/cart/OrderBar";
 import { Footer } from "./components/layout/Footer";
 import { Header } from "./components/layout/Header";
@@ -40,6 +42,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <Footer />
         <OrderBar />
+        <CartDrawer />
+        <CartToast />
       </body>
     </html>
   );
