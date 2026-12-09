@@ -16,6 +16,7 @@ import {
   layerIds,
   orderBlocker,
 } from "@/app/lib/builder";
+import { burgerLink, onOpenInBuilder, takeBurgerFromUrl } from "@/app/lib/burgerLink";
 import { cart } from "@/app/lib/cart";
 import { cn } from "@/app/lib/cn";
 import { formatPrice } from "@/app/lib/format";
@@ -45,6 +46,34 @@ export function Builder() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const shared = takeBurgerFromUrl();
+    if (shared) {
+      dispatch({ type: "reset", burger: shared });
+      dispatch({ type: "name", value: shared.name });
+    }
+    return onOpenInBuilder((recipe) => dispatch({ type: "reset", burger: recipe }));
+  }, []);
+
+  const share = async () => {
+    const name = burgerName(state.name);
+    const url = burgerLink({ name: state.name, bread: state.bread, layers: ids });
+    if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+      try {
+        await navigator.share({ title: `${name} · BRASA 41`, text: "Olha o lanche que eu montei:", url });
+      } catch {
+        return;
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      cart.notify("Link copiado. Manda pra quem quiser.");
+    } catch {
+      cart.notify("Não deu pra copiar o link.");
+    }
+  };
+
   const reset = () => dispatch({ type: "reset", burger: defaultBurger });
 
   const send = () => {
@@ -68,6 +97,16 @@ export function Builder() {
           />
           <Embers className="-z-10" />
           <BurgerStage bread={state.bread} layers={state.layers} />
+          <button
+            type="button"
+            onClick={share}
+            className="absolute left-4 top-3 flex items-center gap-2 rounded-full border border-paper/20 bg-char/70 px-4 py-2 text-sm font-semibold backdrop-blur-sm transition hover:border-mustard hover:text-mustard active:scale-95 sm:left-6"
+          >
+            <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2}>
+              <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Compartilhar
+          </button>
           <button
             type="button"
             onClick={() => setPanel("pilha")}

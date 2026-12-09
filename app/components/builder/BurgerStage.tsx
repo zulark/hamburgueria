@@ -55,7 +55,7 @@ export function BurgerStage({ bread, layers }: BurgerStageProps) {
     <div ref={ref} className="relative size-full">
       {!webgl ? (
         <div className="flex size-full flex-col items-center justify-center gap-4 p-6">
-          <Image src={asset("/images/hero.webp")} alt="" width={1400} height={1209} sizes="20rem" className="h-auto w-3/4 max-w-xs" />
+          <Image src={asset("/images/hero.webp")} alt="" width={900} height={777} sizes="20rem" className="h-auto w-3/4 max-w-xs" />
           <p className="text-center text-sm text-paper/60">Sem 3D por aqui, mas a lista monta igual.</p>
         </div>
       ) : near ? (

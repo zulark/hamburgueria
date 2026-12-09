@@ -8,10 +8,10 @@ Site de uma hamburgueria fictícia de Curitiba, com burger na brasa. Dá para ve
 
 ## O que tem
 
-- **Cardápio** com busca, filtros (veggie, picante, mais pedidos), prato do dia, abas por categoria que acompanham a rolagem e um painel de detalhes com adicionais.
-- **Monte o seu:** escolhe o pão e empilha carne, queijo, extras e molho. Cada camada cai no burger 3D na hora. A pilha pode ser reordenada arrastando ou pelas setas do teclado, e o preço é recalculado a cada mudança.
-- **Carrinho** guardado no navegador, com entrega, retirada ou mesa. O pedido sai pronto numa mensagem de WhatsApp. Abrir o site por um QR code com `?mesa=7` já preenche a mesa.
-- **Horário de funcionamento** calculado no fuso de São Paulo: o carrinho avisa quando a casa está fechada.
+- **Cardápio** com busca, filtros (veggie, picante, mais pedidos), prato do dia, abas por categoria que acompanham a rolagem e um painel de detalhes com adicionais. Bebidas e acompanhamentos sem opção entram no pedido direto pelo botão + do card, e cada burger tem um atalho para abrir a receita no montador.
+- **Monte o seu:** escolhe o pão e empilha carne, queijo, extras e molho. Cada camada cai no burger 3D na hora. A pilha pode ser reordenada arrastando ou pelas setas do teclado, e o preço é recalculado a cada mudança. O lanche montado vira um link (`?lanche=brioche.blend.cheddar`) para mandar pra alguém.
+- **Carrinho** guardado no navegador, com entrega, retirada ou mesa. Quando tem burger sem batata ou bebida, o carrinho sugere completar. O pedido sai pronto numa mensagem de WhatsApp. Abrir o site por um QR code com `?mesa=7` já preenche a mesa.
+- **Horário de funcionamento** calculado no fuso de São Paulo: o cabeçalho mostra se está aberto e o carrinho avisa quando a casa está fechada.
 - **Herói** com vídeo de grelha, chamas animadas saindo das letras de "brasa", faíscas e parallax na rolagem.
 
 | Cardápio | Monte o seu |
@@ -32,7 +32,7 @@ Site de uma hamburgueria fictícia de Curitiba, com burger na brasa. Dá para ve
 
 **Animação de rolagem só com CSS.** O parallax do herói e da faixa da brasa usa `animation-timeline: scroll()` e `view()`, sem JavaScript, e só é ativado em navegadores com suporte e para quem não pediu movimento reduzido.
 
-**O fogo é um canvas de partículas.** A palavra é desenhada escondida com a mesma fonte para achar o topo de cada letra, e as chamas nascem dali. O contorno é recalculado quando a tela muda de tamanho, e a animação pausa fora da tela.
+**O fogo é um canvas de partículas.** A palavra é desenhada escondida com a mesma fonte para achar o topo de cada letra, e as chamas nascem dali. O contorno é recalculado quando a tela muda de tamanho, e a animação pausa fora da tela. Ela só começa depois que a página carrega e fica ociosa, e mede o próprio custo a cada quadro: em aparelho lento, solta menos partículas.
 
 **Os vídeos não atrasam a página.** Eles começam a tocar só depois do `load` e enquanto estão visíveis, com uma versão mais leve no celular.
 

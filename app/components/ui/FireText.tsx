@@ -98,9 +98,12 @@ export function FireText({ children }: { children: React.ReactNode }) {
     let last = 0;
     let visible = false;
     let budget = 0;
+    let quality = 1;
+    let cost = 0;
+    let ready = false;
 
     const measure = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const box = canvas.getBoundingClientRect();
       const textBox = host.getBoundingClientRect();
       canvas.width = Math.round(box.width * dpr);
@@ -129,7 +132,8 @@ export function FireText({ children }: { children: React.ReactNode }) {
       frame = requestAnimationFrame(tick);
       const dt = Math.min((now - last) / 1000, 1 / 30);
       last = now;
-      budget += emitters.length * 4 * dt;
+      const began = performance.now();
+      budget += emitters.length * 4 * quality * dt;
       while (budget >= 1) {
         spawn();
         budget--;
@@ -158,10 +162,14 @@ export function FireText({ children }: { children: React.ReactNode }) {
         const sprite = sprites[Math.min(SPRITES - 1, Math.floor(t * SPRITES))];
         context.drawImage(sprite, px[index] + sway - radius, py[index] - radius * 1.8, radius * 2, radius * 3.6);
       }
+
+      cost = cost * 0.9 + (performance.now() - began) * 0.1;
+      if (cost > 6) quality = Math.max(0.12, quality * 0.92);
+      else if (cost < 3) quality = Math.min(1, quality * 1.01);
     };
 
     const start = () => {
-      if (frame) return;
+      if (frame || !ready) return;
       last = performance.now();
       frame = requestAnimationFrame(tick);
     };
@@ -177,13 +185,25 @@ export function FireText({ children }: { children: React.ReactNode }) {
     });
     const resize = new ResizeObserver(() => measure());
 
-    document.fonts.ready.then(() => {
-      measure();
-      resize.observe(host);
-      visibility.observe(canvas);
-    });
+    let idle = 0;
+    const begin = () => {
+      idle = window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 2500 }) : window.setTimeout(go, 1200);
+    };
+    const go = () =>
+      document.fonts.ready.then(() => {
+        ready = true;
+        measure();
+        resize.observe(host);
+        visibility.observe(canvas);
+      });
+
+    if (document.readyState === "complete") begin();
+    else window.addEventListener("load", begin, { once: true });
 
     return () => {
+      window.removeEventListener("load", begin);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
       stop();
       visibility.disconnect();
       resize.disconnect();

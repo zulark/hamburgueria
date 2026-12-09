@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { cn } from "@/app/lib/cn";
 import { formatPrice } from "@/app/lib/format";
+import { openInBuilder } from "@/app/lib/burgerLink";
 import { asset } from "@/app/lib/paths";
 import type { MenuItem } from "@/app/types/menu";
 import { TagPill } from "./TagPill";
@@ -34,11 +35,24 @@ export function BurgerCard({ item, onSelect }: BurgerCardProps) {
         {item.tags.map((tag) => (
           <TagPill key={tag} tag={tag} />
         ))}
+        {item.recipe && !item.soldOut && (
+          <button
+            type="button"
+            onClick={() => item.recipe && openInBuilder(item.recipe)}
+            aria-label={`Personalizar ${item.name} no montador`}
+            className="relative z-10 ml-auto px-2 py-2 text-sm font-semibold text-paper/70 underline-offset-4 transition hover:text-mustard hover:underline"
+          >
+            Personalizar
+          </button>
+        )}
         <button
           type="button"
           onClick={() => onSelect(item)}
           aria-label={`Ver ${item.name}`}
-          className="ml-auto rounded-full bg-paper px-4 py-2 text-sm font-bold text-char transition after:absolute after:inset-0 hover:bg-mustard group-hover:bg-mustard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard cursor-pointer"
+          className={cn(
+            "rounded-full bg-paper px-4 py-2 text-sm font-bold text-char transition after:absolute after:inset-0 hover:bg-mustard group-hover:bg-mustard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard cursor-pointer",
+            !(item.recipe && !item.soldOut) && "ml-auto",
+          )}
         >
           Adicionar
         </button>
