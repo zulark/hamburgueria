@@ -36,7 +36,8 @@ export function getOpenStatus(date = new Date()) {
   const today = openingHours.find((day) => day.weekday === weekday);
 
   if (today?.open && today.close && minutes >= toMinutes(today.open) && minutes < toMinutes(today.close)) {
-    return { open: true, label: `Aberto, fecha ${today.close === "24:00" ? "à" : "às"} ${formatHour(today.close)}` };
+    const until = `${today.close === "24:00" ? "à" : "às"} ${formatHour(today.close)}`;
+    return { open: true, label: `Aberto, fecha ${until}`, short: `Aberto até ${formatHour(today.close)}` };
   }
 
   for (let offset = 0; offset < 7; offset++) {
@@ -44,8 +45,9 @@ export function getOpenStatus(date = new Date()) {
     if (!day?.open) continue;
     if (offset === 0 && minutes >= toMinutes(day.open)) continue;
     const when = offset === 0 ? "hoje" : offset === 1 ? "amanhã" : day.label.toLowerCase();
-    return { open: false, label: `Abre ${when} às ${formatHour(day.open)}` };
+    const label = `Abre ${when} às ${formatHour(day.open)}`;
+    return { open: false, label, short: offset === 0 ? `Abre às ${formatHour(day.open)}` : label };
   }
 
-  return { open: false, label: "Fechado" };
+  return { open: false, label: "Fechado", short: "Fechado" };
 }

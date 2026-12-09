@@ -12,6 +12,7 @@ import { cartSummary } from "@/app/lib/order";
 import { buildOrderMessage, whatsappUrl } from "@/app/lib/whatsapp";
 import type { OrderType } from "@/app/types/cart";
 import { CartLineRow } from "./CartLineRow";
+import { ComboSuggestion } from "./ComboSuggestion";
 
 const orderTypes: { value: OrderType; label: string }[] = [
   { value: "delivery", label: "Delivery" },
@@ -84,6 +85,7 @@ function CartContent({ state }: { state: CartState }) {
                 <CartLineRow key={line.key} line={line} />
               ))}
             </ul>
+            <ComboSuggestion lines={lines} />
 
             <div className="flex flex-col gap-5 py-6">
               <fieldset>

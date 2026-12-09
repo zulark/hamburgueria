@@ -19,6 +19,18 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://zulark.github.io"),
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "BRASA 41",
+    title: "BRASA 41 · Burger na brasa",
+    description: "Burger na brasa em Curitiba. Monte o seu e peça pelo WhatsApp.",
+    url: "/hamburgueria/",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
   title: {
     default: "BRASA 41 · Burger na brasa",
     template: "%s · BRASA 41",

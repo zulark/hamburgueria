@@ -16,6 +16,7 @@ export const menu: MenuItem[] = [
     price: 2900,
     tags: ["mais-pedido"],
     image: { src: "/images/menu/classico-41.webp", width: 900, height: 619 },
+    recipe: { bread: "brioche", layers: ["molho-casa", "blend", "cheddar"] },
   },
   {
     id: "cheddar-bacon",
@@ -25,6 +26,7 @@ export const menu: MenuItem[] = [
     price: 3600,
     tags: [],
     image: { src: "/images/menu/cheddar-bacon.webp", width: 900, height: 468 },
+    recipe: { bread: "brioche", layers: ["molho-casa", "blend", "cheddar", "bacon"] },
   },
   {
     id: "bacon-jam",
@@ -35,6 +37,7 @@ export const menu: MenuItem[] = [
     tags: ["mais-pedido"],
     dishOfTheDay: true,
     image: { src: "/images/menu/bacon-jam.webp", width: 900, height: 844 },
+    recipe: { bread: "brioche", layers: ["molho-casa", "blend", "cheddar", "bacon", "cebola-crispy"] },
   },
   {
     id: "fogo",
@@ -44,6 +47,7 @@ export const menu: MenuItem[] = [
     price: 4000,
     tags: ["picante"],
     image: { src: "/images/menu/fogo.webp", width: 900, height: 727 },
+    recipe: { bread: "brioche", layers: ["molho-chipotle", "alface", "tomate", "blend", "cheddar"] },
   },
   {
     id: "trufado",
@@ -53,6 +57,7 @@ export const menu: MenuItem[] = [
     price: 4400,
     tags: ["novo"],
     image: { src: "/images/menu/trufado.webp", width: 900, height: 595 },
+    recipe: { bread: "australiano", layers: ["molho-casa", "blend", "prato", "bacon"] },
   },
   {
     id: "horta",
@@ -62,6 +67,7 @@ export const menu: MenuItem[] = [
     price: 3900,
     tags: [],
     image: { src: "/images/menu/horta.webp", width: 900, height: 840 },
+    recipe: { bread: "brioche", layers: ["molho-alho", "alface", "tomate", "blend", "prato", "bacon", "picles"] },
   },
   {
     id: "batata-da-casa",

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { cart } from "@/app/lib/cart";
 import { cn } from "@/app/lib/cn";
 import { formatPrice } from "@/app/lib/format";
 import { asset } from "@/app/lib/paths";
@@ -23,7 +24,7 @@ export function MenuList({ id, title, items, onSelect }: MenuListProps) {
       <h2 className="font-display text-3xl sm:text-5xl">{title}</h2>
       <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
         {items.map((item) => (
-          <li key={item.id} className={cn(item.soldOut && "opacity-50")}>
+          <li key={item.id} className={cn("relative", item.soldOut && "opacity-50")}>
             <button
               type="button"
               onClick={() => onSelect(item)}
@@ -53,6 +54,18 @@ export function MenuList({ id, title, items, onSelect }: MenuListProps) {
               )}
               {item.soldOut && <span className="mt-1 text-sm">Acabou por hoje. Volta amanhã cedo, digo, à noite.</span>}
             </button>
+            {item.photo && !item.options && !item.soldOut && (
+              <button
+                type="button"
+                onClick={() => cart.add({ itemId: item.id, quantity: 1, addonIds: [] }, item.name)}
+                aria-label={`Adicionar ${item.name} ao pedido`}
+                className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-full bg-mustard text-char shadow-lg transition hover:bg-paper active:scale-90"
+              >
+                <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={3}>
+                  <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+                </svg>
+              </button>
+            )}
           </li>
         ))}
       </ul>

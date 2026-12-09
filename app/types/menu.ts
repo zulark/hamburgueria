@@ -19,6 +19,12 @@ export interface MenuItem {
   dishOfTheDay?: boolean;
   image?: MenuImage;
   photo?: string;
+  recipe?: Recipe;
+}
+
+export interface Recipe {
+  bread: string;
+  layers: string[];
 }
 
 export interface MenuImage {
