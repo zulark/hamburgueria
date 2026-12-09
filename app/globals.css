@@ -89,28 +89,6 @@
   }
 }
 
-@keyframes fire-flow {
-  to {
-    background-position: 50% 100%;
-  }
-}
-
-@keyframes fire-flicker {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 0.12em rgb(255 122 26 / 0.55));
-  }
-  30% {
-    filter: drop-shadow(0 0 0.2em rgb(255 90 20 / 0.75));
-  }
-  55% {
-    filter: drop-shadow(0 0 0.08em rgb(242 183 5 / 0.45));
-  }
-  80% {
-    filter: drop-shadow(0 0 0.16em rgb(217 59 31 / 0.7));
-  }
-}
-
 @utility text-fire {
   display: inline-block;
   background-image: linear-gradient(
@@ -122,14 +100,10 @@
     var(--color-mustard) 90%,
     var(--color-ember) 100%
   );
-  background-size: 100% 220%;
-  background-position: 50% 0%;
+  background-size: 100% 100%;
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 0 0.12em rgb(255 122 26 / 0.55));
-  animation:
-    fire-flow 2.8s ease-in-out infinite alternate,
-    fire-flicker 1.7s ease-in-out infinite;
 }
 
 @utility min-h-hero {
@@ -169,7 +143,7 @@
 }
 
 @theme inline {
-  --font-display: var(--font-anton);
+  --font-display: var(--font-shrikhand);
   --font-sans: var(--font-archivo);
 }
 

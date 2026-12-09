@@ -11,7 +11,7 @@ export function BrasaSection() {
       <div aria-hidden className="absolute inset-0 -z-10 bg-char/35" />
       <Embers className="-z-10" />
       <Container>
-        <h2 id="brasa-titulo" className="max-w-3xl font-display text-6xl uppercase leading-none sm:text-8xl">
+        <h2 id="brasa-titulo" className="max-w-3xl font-display text-5xl leading-none sm:text-7xl">
           Hamburguer com gosto de churrasco.
         </h2>
         <p className="mt-6 max-w-md text-lg text-paper/80">

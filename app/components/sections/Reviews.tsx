@@ -5,7 +5,7 @@ export function Reviews() {
   return (
     <section aria-labelledby="avaliacoes-titulo" className="overflow-hidden bg-char py-16 text-paper">
       <Container>
-        <h2 id="avaliacoes-titulo" className="font-display text-4xl uppercase leading-none">
+        <h2 id="avaliacoes-titulo" className="font-display text-4xl leading-none">
           Quem comeu, falou
         </h2>
         <ul className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6">

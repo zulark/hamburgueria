@@ -26,7 +26,7 @@ export function BurgerCard({ item, onSelect }: BurgerCardProps) {
         )}
       </div>
       <div className="mt-6 flex items-baseline justify-between gap-4 border-t border-paper/15 pt-4">
-        <h3 className="font-display text-3xl uppercase">{item.name}</h3>
+        <h3 className="font-display text-3xl">{item.name}</h3>
         <p className="font-display text-3xl text-mustard">{formatPrice(item.price)}</p>
       </div>
       {item.description && <p className="mt-2 max-w-sm text-paper/70">{item.description}</p>}

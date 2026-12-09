@@ -30,7 +30,7 @@ export function Builder() {
 
       <div className="flex flex-col gap-8 py-6 lg:py-16">
         <div>
-          <h2 id="monte-o-seu-titulo" className="font-display text-6xl uppercase leading-none sm:text-7xl">
+          <h2 id="monte-o-seu-titulo" className="font-display text-6xl leading-none sm:text-7xl">
             Monte o seu
           </h2>
           <p className="mt-3 text-lg text-char/70">Escolhe o pão e empilha o resto. A ordem da lista é a ordem da mordida.</p>

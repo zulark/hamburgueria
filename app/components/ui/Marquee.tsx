@@ -20,7 +20,7 @@ function Track({ items, hidden }: { items: string[]; hidden?: boolean }) {
 
 export function Marquee({ items, className }: MarqueeProps) {
   return (
-    <div className={cn("overflow-hidden whitespace-nowrap py-4 font-display text-3xl uppercase", className)}>
+    <div className={cn("overflow-hidden whitespace-nowrap py-4 font-display text-3xl", className)}>
       <div className="flex w-max animate-marquee motion-reduce:animate-none">
         <Track items={items} />
         <Track items={items} hidden />

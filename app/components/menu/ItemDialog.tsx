@@ -79,7 +79,7 @@ function ItemForm({ item, onClose, onAdd }: ItemFormProps) {
         <div className={cn("flex flex-col gap-6 p-6", item.image && "pt-10")}>
           <div>
             <div className="flex items-baseline justify-between gap-4">
-              <h2 id="item-dialog-titulo" className="font-display text-4xl uppercase leading-none">
+              <h2 id="item-dialog-titulo" className="font-display text-4xl leading-none">
                 {item.name}
               </h2>
               <span className="font-display text-3xl text-ketchup">{formatPrice(item.price)}</span>

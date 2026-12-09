@@ -9,7 +9,7 @@ export function Info() {
     <section id="onde-estamos" aria-labelledby="onde-estamos-titulo" className="scroll-mt-16 py-20 sm:py-24">
       <Container className="grid gap-14 lg:grid-cols-3 lg:gap-12">
         <div className="flex flex-col gap-5">
-          <h2 id="onde-estamos-titulo" className="font-display text-4xl uppercase leading-none">
+          <h2 id="onde-estamos-titulo" className="font-display text-4xl leading-none">
             {contact.neighborhood}
           </h2>
           <p className="text-lg">
@@ -30,7 +30,7 @@ export function Info() {
         </div>
 
         <div>
-          <h3 className="font-display text-2xl uppercase">Horários</h3>
+          <h3 className="font-display text-2xl">Horários</h3>
           <dl className="mt-3 flex flex-col">
             {openingHours.map((day) => (
               <div key={day.weekday} className="flex justify-between gap-4 border-b border-char/15 py-2.5">
@@ -42,7 +42,7 @@ export function Info() {
         </div>
 
         <div>
-          <h3 className="font-display text-2xl uppercase">Perguntas rápidas</h3>
+          <h3 className="font-display text-2xl">Perguntas rápidas</h3>
           <div className="mt-3 flex flex-col">
             {faq.map((item) => (
               <details key={item.question} className="group border-b border-char/15 py-3">

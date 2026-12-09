@@ -72,7 +72,7 @@ export function MenuExplorer() {
 
         {burgers && (
           <div id="burgers" className="mt-16 scroll-mt-32">
-            <h2 className="font-display text-4xl uppercase sm:text-5xl">{burgers.category.name}</h2>
+            <h2 className="font-display text-4xl sm:text-5xl">{burgers.category.name}</h2>
             <ul className="mt-10 grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
               {burgers.items.map((item) => (
                 <BurgerCard key={item.id} item={item} onSelect={setSelected} />

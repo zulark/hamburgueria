@@ -20,7 +20,6 @@ import { bunModels, ingredientModel, type IngredientModel } from "./geometries";
 
 const GRAVITY = 30;
 const LID_GAP = 0.55;
-const LAYER_GAP = 0.035;
 const OUTLINE = "#1c1a17";
 
 function toonGradient() {
@@ -111,7 +110,7 @@ function Burger({ bread, layers, reduced }: { bread: string; layers: Layer[]; re
     const copies = layers.flatMap((layer) => Array.from({ length: layer.quantity }, (_, copy) => ({ key: `${layer.uid}:${copy}`, id: layer.id })));
     const placed = copies.reduce<{ key: string; model: IngredientModel; target: number }[]>((list, copy) => {
       const previous = list.at(-1);
-      const target = previous ? previous.target + previous.model.height + LAYER_GAP : buns.bottom.height;
+      const target = previous ? previous.target + previous.model.height : buns.bottom.height;
       return [...list, { key: copy.key, model: ingredientModel(copy.id), target }];
     }, []);
     const last = placed.at(-1);

@@ -58,7 +58,7 @@ function CartContent({ state }: { state: CartState }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="flex shrink-0 items-center justify-between gap-4 border-b border-char/10 px-6 py-4">
-        <h2 id="pedido-titulo" className="font-display text-3xl uppercase">
+        <h2 id="pedido-titulo" className="font-display text-3xl">
           Seu pedido
         </h2>
         <div className="flex items-center gap-2">

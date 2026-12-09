@@ -24,7 +24,7 @@ export function DishOfTheDay({ item, onSelect }: DishOfTheDayProps) {
       )}
       <div>
         <p className="font-bold">Prato do dia</p>
-        <h2 className="mt-1 font-display text-5xl uppercase leading-none sm:text-6xl">{item.name}</h2>
+        <h2 className="mt-1 font-display text-5xl leading-none sm:text-6xl">{item.name}</h2>
         <p className="mt-4 max-w-sm text-lg">{item.description}</p>
         <div className="mt-6 flex flex-wrap items-center gap-5">
           <span className="font-display text-4xl">{formatPrice(item.price)}</span>

@@ -293,7 +293,7 @@ function build(id: string, color: string): IngredientModel {
         ],
       };
     default:
-      return { height: 0.06, parts: [{ geometry: irregularDisc(1.18, 0.06, 29, 0.1, [6, 14, 31]), color }] };
+      return { height: 0.06, parts: [{ geometry: irregularDisc(1.34, 0.06, 29, 0.07, [6, 14, 31]), color }] };
   }
 }
 

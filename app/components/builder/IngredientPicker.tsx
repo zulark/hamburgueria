@@ -43,7 +43,7 @@ export function IngredientPicker({ bread, layers, onBread, onAdd, onRemove }: In
           return (
             <fieldset key={group.id} className={cn(active === group.id ? "block" : "hidden", "lg:block")}>
               <legend className="flex w-full items-baseline justify-between gap-4">
-                <span className="font-display text-2xl uppercase">{group.label}</span>
+                <span className="font-display text-2xl">{group.label}</span>
                 <span className="text-sm text-char/60">{group.hint}</span>
               </legend>
               <div className="mt-3 flex flex-wrap gap-2">

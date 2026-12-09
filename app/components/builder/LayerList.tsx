@@ -40,7 +40,7 @@ export function LayerList({ bread, layers, onQuantity, onReorder }: LayerListPro
 
   return (
     <div>
-      <h3 className="font-display text-2xl uppercase">Na pilha</h3>
+      <h3 className="font-display text-2xl">Na pilha</h3>
       <ol className="mt-3 flex flex-col">
         <BreadRow label={`${breadName}, parte de cima`} color={breadColor} />
         {topDown.length === 0 && <li className="py-3 text-char/60">Só pão por enquanto. Escolhe uma carne.</li>}

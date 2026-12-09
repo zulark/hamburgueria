@@ -17,7 +17,7 @@ interface MenuListProps {
 export function MenuList({ id, title, items, onSelect }: MenuListProps) {
   return (
     <div id={id} className="scroll-mt-32">
-      <h2 className="font-display text-3xl uppercase">{title}</h2>
+      <h2 className="font-display text-3xl">{title}</h2>
       <ul className="mt-5 flex flex-col gap-2">
         {items.map((item) => (
           <li key={item.id}>
