@@ -20,6 +20,7 @@ import { bunModels, ingredientModel, type IngredientModel } from "./geometries";
 
 const GRAVITY = 30;
 const LID_HOP = 1.1;
+const LID_CLEARANCE = 0.16;
 const OUTLINE = "#1c1a17";
 
 function toonGradient() {
@@ -162,7 +163,7 @@ interface FallingProps {
 
 function Falling({ target, order, reduced, hop, children }: FallingProps) {
   const ref = useRef<Group>(null);
-  const motion = useRef<{ y: number; v: number; squash: number; target: number } | null>(null);
+  const motion = useRef<{ y: number; v: number; squash: number; target: number; wait: number } | null>(null);
 
   useFrame(({ clock }, delta) => {
     const group = ref.current;
@@ -171,10 +172,16 @@ function Falling({ target, order, reduced, hop, children }: FallingProps) {
 
     if (!motion.current) {
       const intro = clock.elapsedTime < 0.4;
-      const spawn = reduced ? 0 : intro ? 3 + order * 0.7 : 0.7;
-      motion.current = { y: target + spawn, v: 0, squash: 0, target };
+      const spawn = reduced ? 0 : intro ? 3 + order * 0.7 : 0.5;
+      const wait = reduced || intro || hop ? 0 : LID_CLEARANCE;
+      motion.current = { y: target + spawn, v: 0, squash: 0, target, wait };
     }
     const m = motion.current;
+    if (m.wait > 0) {
+      m.wait -= dt;
+      return;
+    }
+    group.visible = true;
     if (hop && !reduced && target > m.target + 0.001) {
       m.v = Math.max(m.v, Math.sqrt(2 * GRAVITY * Math.max(0, target - m.y + hop)));
     }
@@ -185,7 +192,7 @@ function Falling({ target, order, reduced, hop, children }: FallingProps) {
     } else if (m.y > target + 0.0005 || m.v > 0) {
       m.v -= GRAVITY * dt;
       m.y += m.v * dt;
-      if (m.y <= target) {
+      if (m.y <= target && m.v <= 0) {
         const impact = -m.v;
         m.y = target;
         m.v = impact > 1.5 ? impact * 0.3 : 0;
@@ -200,7 +207,11 @@ function Falling({ target, order, reduced, hop, children }: FallingProps) {
     group.scale.set(1 + m.squash * 0.4, 1 - m.squash, 1 + m.squash * 0.4);
   });
 
-  return <group ref={ref}>{children}</group>;
+  return (
+    <group ref={ref} visible={false}>
+      {children}
+    </group>
+  );
 }
 
 function Turntable({ reduced, children }: { reduced: boolean; children: React.ReactNode }) {
