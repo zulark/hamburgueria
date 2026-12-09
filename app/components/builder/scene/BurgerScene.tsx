@@ -1,22 +1,25 @@
 "use client";
 
-import { ContactShadows, Outlines, PerformanceMonitor } from "@react-three/drei";
+import { Outlines, PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  CircleGeometry,
+  CylinderGeometry,
   DataTexture,
+  DodecahedronGeometry,
   DoubleSide,
   FrontSide,
   type Group,
+  type MeshToonMaterial,
   NearestFilter,
-  PlaneGeometry,
+  type PointLight,
   RedFormat,
-  RepeatWrapping,
-  RGBAFormat,
-  SRGBColorSpace,
+  TorusGeometry,
 } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Layer } from "@/app/lib/builder";
-import { bunModels, ingredientModel, type IngredientModel } from "./geometries";
+import { bunModels, ingredientModel, random, type IngredientModel } from "./geometries";
 
 const GRAVITY = 30;
 const LID_HOP = 1.1;
@@ -31,33 +34,35 @@ function toonGradient() {
   return texture;
 }
 
-function ginghamTexture() {
-  const red = [217, 59, 31, 255];
-  const cream = [244, 237, 225, 255];
-  const pink = [235, 160, 140, 255];
-  const texture = new DataTexture(new Uint8Array([...pink, ...cream, ...red, ...pink]), 2, 2, RGBAFormat);
-  texture.wrapS = RepeatWrapping;
-  texture.wrapT = RepeatWrapping;
-  texture.repeat.set(6, 6);
-  texture.magFilter = NearestFilter;
-  texture.colorSpace = SRGBColorSpace;
-  texture.needsUpdate = true;
-  return texture;
+const GRATE_RADIUS = 1.6;
+const COAL_DEPTH = -0.38;
+
+function grateGeometry() {
+  const ring = new TorusGeometry(GRATE_RADIUS, 0.05, 8, 64).rotateX(Math.PI / 2);
+  const bars = Array.from({ length: 11 }, (_, index) => {
+    const z = (index - 5) * 0.28;
+    const length = 2 * Math.sqrt(GRATE_RADIUS ** 2 - z ** 2);
+    return new CylinderGeometry(0.028, 0.028, length, 8).rotateZ(Math.PI / 2).translate(0, 0, z);
+  });
+  return mergeGeometries([ring, ...bars]).translate(0, -0.03, 0);
 }
 
-function paperGeometry() {
-  const geometry = new PlaneGeometry(3.7, 3.7, 24, 24);
-  geometry.rotateX(-Math.PI / 2);
-  const position = geometry.attributes.position;
-  for (let index = 0; index < position.count; index++) {
-    const x = position.getX(index);
-    const z = position.getZ(index);
-    const edge = Math.max(Math.abs(x), Math.abs(z));
-    const curl = edge > 1.45 ? (edge - 1.45) ** 2 * 0.5 : 0;
-    position.setY(index, curl + Math.sin(x * 3.1) * Math.cos(z * 2.7) * 0.012);
-  }
-  geometry.computeVertexNormals();
-  return geometry;
+function coalGeometry() {
+  const rand = random(41);
+  const lumps = Array.from({ length: 46 }, () => {
+    const angle = rand() * Math.PI * 2;
+    const distance = Math.sqrt(rand()) * (GRATE_RADIUS - 0.25);
+    const size = 0.13 + rand() * 0.11;
+    return new DodecahedronGeometry(size)
+      .scale(1, 0.6, 1)
+      .rotateY(rand() * Math.PI)
+      .translate(Math.cos(angle) * distance, COAL_DEPTH + rand() * 0.05, Math.sin(angle) * distance);
+  });
+  return mergeGeometries(lumps);
+}
+
+function bedGeometry() {
+  return new CircleGeometry(GRATE_RADIUS - 0.05, 48).rotateX(-Math.PI / 2).translate(0, COAL_DEPTH - 0.06, 0);
 }
 
 function once<T>(make: () => T) {
@@ -66,8 +71,9 @@ function once<T>(make: () => T) {
 }
 
 const gradient = once(toonGradient);
-const gingham = once(ginghamTexture);
-const paper = once(paperGeometry);
+const grate = once(grateGeometry);
+const coals = once(coalGeometry);
+const bed = once(bedGeometry);
 
 function usePrefersReducedMotion() {
   const [reduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -95,11 +101,10 @@ export default function BurgerScene({ bread, layers, active }: SceneProps) {
       aria-hidden
     >
       <PerformanceMonitor onDecline={() => setDpr(1)} />
-      <ambientLight intensity={1.4} color="#fff1dc" />
-      <directionalLight position={[3, 6, 4]} intensity={2.4} color="#ffd9a0" />
-      <directionalLight position={[-4, 2, -3]} intensity={0.8} color="#ffb070" />
+      <ambientLight intensity={1.1} color="#ffe6c8" />
+      <directionalLight position={[3, 6, 4]} intensity={2.2} color="#ffd9a0" />
+      <directionalLight position={[-4, 2, -3]} intensity={1} color="#ff8a3d" />
       <Burger bread={bread} layers={layers} reduced={reduced} />
-      <ContactShadows position={[0, 0.001, 0]} opacity={0.5} scale={4} blur={2.2} far={3} resolution={256} color={OUTLINE} />
     </Canvas>
   );
 }
@@ -121,7 +126,7 @@ function Burger({ bread, layers, reduced }: { bread: string; layers: Layer[]; re
     <>
       <CameraRig height={stack.lid + buns.top.height} />
       <Turntable reduced={reduced}>
-        <Paper />
+        <Grill reduced={reduced} />
         <Model model={buns.bottom} />
         {stack.placed.map(({ key, model, target }, index) => (
           <Falling key={key} target={target} order={index} reduced={reduced}>
@@ -145,11 +150,33 @@ function Model({ model }: { model: IngredientModel }) {
   ));
 }
 
-function Paper() {
+function Grill({ reduced }: { reduced: boolean }) {
+  const light = useRef<PointLight>(null);
+  const ember = useRef<MeshToonMaterial>(null);
+
+  useFrame(({ clock }) => {
+    if (reduced || !light.current || !ember.current) return;
+    const t = clock.elapsedTime;
+    const flicker = 1 + Math.sin(t * 7.3) * 0.12 + Math.sin(t * 13.1 + 1.7) * 0.08 + Math.sin(t * 2.1) * 0.1;
+    light.current.intensity = 5 * flicker;
+    ember.current.emissiveIntensity = 0.75 * flicker;
+  });
+
   return (
-    <mesh geometry={paper()} position={[0, -0.03, 0]} rotation={[0, 0.35, 0]}>
-      <meshToonMaterial map={gingham()} gradientMap={gradient()} />
-    </mesh>
+    <group rotation={[0, 0.35, 0]}>
+      <pointLight ref={light} position={[0, COAL_DEPTH + 0.25, 0]} intensity={5} distance={4} decay={1.6} color="#ff6a1a" />
+      <mesh geometry={bed()}>
+        <meshBasicMaterial color="#2e0f08" />
+      </mesh>
+      <mesh geometry={coals()}>
+        <meshToonMaterial ref={ember} color="#2a1c16" emissive="#ff6a1a" emissiveIntensity={0.75} gradientMap={gradient()} />
+        <Outlines thickness={0.02} color={OUTLINE} />
+      </mesh>
+      <mesh geometry={grate()}>
+        <meshToonMaterial color="#3a332e" gradientMap={gradient()} />
+        <Outlines thickness={0.015} color={OUTLINE} />
+      </mesh>
+    </group>
   );
 }
 

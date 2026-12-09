@@ -18,6 +18,7 @@ export interface MenuItem {
   soldOut?: boolean;
   dishOfTheDay?: boolean;
   image?: MenuImage;
+  photo?: string;
 }
 
 export interface MenuImage {

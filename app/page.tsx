@@ -1,4 +1,3 @@
-import { BrasaSection } from "./components/sections/BrasaSection";
 import { BuilderSection } from "./components/sections/BuilderSection";
 import { Hero } from "./components/sections/Hero";
 import { Info } from "./components/sections/Info";
@@ -14,7 +13,6 @@ export default function Home() {
       {/* <Marquee items={marqueePhrases} className="bg-ketchup text-paper" /> */}
       <MenuSection />
       <BuilderSection />
-      <BrasaSection />
       <Reviews />
       <Info />
     </>

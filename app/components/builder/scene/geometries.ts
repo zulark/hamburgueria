@@ -29,7 +29,7 @@ const crumbColors: Record<string, string> = {
   "sem-gluten": "#f3e2bb",
 };
 
-function random(seed: number) {
+export function random(seed: number) {
   let value = seed;
   return () => {
     value = (value + 0x6d2b79f5) | 0;
