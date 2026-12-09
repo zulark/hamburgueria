@@ -13,8 +13,8 @@ export default function Home() {
       <Hero />
       {/* <Marquee items={marqueePhrases} className="bg-ketchup text-paper" /> */}
       <MenuSection />
-      <BrasaSection />
       <BuilderSection />
+      <BrasaSection />
       <Reviews />
       <Info />
     </>
