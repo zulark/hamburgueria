@@ -1,4 +1,7 @@
+import Image from "next/image";
+import { cn } from "@/app/lib/cn";
 import { formatPrice } from "@/app/lib/format";
+import { asset } from "@/app/lib/paths";
 import type { MenuItem } from "@/app/types/menu";
 import { TagPill } from "./TagPill";
 
@@ -17,31 +20,38 @@ interface MenuListProps {
 export function MenuList({ id, title, items, onSelect }: MenuListProps) {
   return (
     <div id={id} className="scroll-mt-32">
-      <h2 className="font-display text-3xl">{title}</h2>
-      <ul className="mt-5 flex flex-col gap-2">
+      <h2 className="font-display text-3xl sm:text-5xl">{title}</h2>
+      <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
         {items.map((item) => (
-          <li key={item.id}>
+          <li key={item.id} className={cn(item.soldOut && "opacity-50")}>
             <button
               type="button"
               onClick={() => onSelect(item)}
-              className="-mx-3 block w-full rounded-xl px-3 py-2 text-left transition hover:bg-paper/5 focus-visible:outline-2 focus-visible:outline-mustard"
+              className="group flex w-full flex-col text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mustard"
             >
-              <span className={item.soldOut ? "block opacity-50" : "block"}>
-                <span className="flex items-baseline gap-3">
-                  <span className="font-semibold">{item.name}</span>
-                  <span aria-hidden className="flex-1 border-b-2 border-dotted border-paper/25" />
-                  <span className="font-display text-xl text-mustard">{formatPrice(item.price)}</span>
+              {item.photo && (
+                <span className="block overflow-hidden rounded-2xl bg-paper/5">
+                  <Image
+                    src={asset(item.photo)}
+                    alt=""
+                    width={640}
+                    height={640}
+                    sizes="(min-width: 1024px) 17rem, (min-width: 640px) 30vw, 46vw"
+                    className="aspect-square w-full object-cover transition duration-300 group-hover:scale-105"
+                  />
                 </span>
-                {item.options && <span className="mt-1 block text-sm text-paper/60">{listOptions(item.options)}</span>}
-                {item.tags.length > 0 && (
-                  <span className="mt-2 flex gap-2">
-                    {item.tags.map((tag) => (
-                      <TagPill key={tag} tag={tag} />
-                    ))}
-                  </span>
-                )}
-                {item.soldOut && <span className="mt-1 block text-sm">Acabou por hoje. Volta amanhã cedo, digo, à noite.</span>}
-              </span>
+              )}
+              <span className="mt-4 font-bold leading-snug sm:text-lg">{item.name}</span>
+              <span className="mt-1 font-display text-2xl text-mustard">{formatPrice(item.price)}</span>
+              {item.options && <span className="mt-1 text-sm text-paper/60">{listOptions(item.options)}</span>}
+              {item.tags.length > 0 && (
+                <span className="mt-2 flex flex-wrap gap-2">
+                  {item.tags.map((tag) => (
+                    <TagPill key={tag} tag={tag} />
+                  ))}
+                </span>
+              )}
+              {item.soldOut && <span className="mt-1 text-sm">Acabou por hoje. Volta amanhã cedo, digo, à noite.</span>}
             </button>
           </li>
         ))}

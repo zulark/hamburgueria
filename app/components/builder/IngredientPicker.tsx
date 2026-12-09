@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { chipStyles } from "@/app/components/ui/Chip";
 import { EXTRA_SAUCE_PRICE, ingredientGroups, ingredients } from "@/app/data/builder";
 import { cn } from "@/app/lib/cn";
 import { formatPrice } from "@/app/lib/format";
-import type { IngredientGroupId } from "@/app/types/builder";
+import type { Ingredient, IngredientGroupId } from "@/app/types/builder";
 
 interface IngredientPickerProps {
   bread: string;
@@ -20,82 +21,50 @@ export function IngredientPicker({ bread, layers, onBread, onAdd, onRemove }: In
 
   return (
     <div>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
+      <div className="sticky top-[calc(4rem_+_var(--stage))] z-10 -mx-4 flex gap-2 overflow-x-auto bg-char px-4 py-3 sm:-mx-6 sm:px-6 lg:hidden">
         {ingredientGroups.map((group) => (
           <button
             key={group.id}
             type="button"
             onClick={() => setActive(group.id)}
             aria-pressed={active === group.id}
-            className={cn(
-              "shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition",
-              active === group.id ? "bg-char text-paper" : "bg-char/5 hover:bg-char/10",
-            )}
+            className={chipStyles(active === group.id)}
           >
             {group.label}
           </button>
         ))}
       </div>
 
-      <div className="mt-4 flex flex-col gap-6 lg:mt-0">
+      <div className="mt-1 flex flex-col gap-8 lg:mt-0">
         {ingredientGroups.map((group) => {
           const options = ingredients.filter((ingredient) => ingredient.group === group.id);
           return (
             <fieldset key={group.id} className={cn(active === group.id ? "block" : "hidden", "lg:block")}>
               <legend className="flex w-full items-baseline justify-between gap-4">
-                <span className="font-display text-2xl">{group.label}</span>
-                <span className="text-sm text-char/60">{group.hint}</span>
+                <span className="font-display text-2xl max-lg:sr-only">{group.label}</span>
+                <span className="text-sm text-paper/60">{group.hint}</span>
               </legend>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {options.map((ingredient) => {
                   const isBread = group.id === "pao";
-                  const count = layers.filter((id) => id === ingredient.id).length;
-                  const selected = isBread ? bread === ingredient.id : count > 0;
                   const price = group.id === "molho" ? (hasSauce ? EXTRA_SAUCE_PRICE : 0) : ingredient.price;
-
-                  const priceLabel = price === 0 ? "grátis" : formatPrice(price);
-
-                  return (
-                    <div
+                  return isBread ? (
+                    <Tile
                       key={ingredient.id}
-                      className={cn(
-                        "flex h-11 items-center rounded-full border-2 text-sm font-semibold transition",
-                        selected ? "border-char bg-char text-paper" : "border-char/15 hover:border-char",
-                      )}
-                    >
-                      {!isBread && count > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => onRemove(ingredient.id)}
-                          aria-label={`Tirar um ${ingredient.name}`}
-                          className="ml-1 flex size-8 animate-pop items-center justify-center rounded-full text-lg leading-none transition hover:bg-paper hover:text-char active:scale-90"
-                        >
-                          −
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => (isBread ? onBread(ingredient.id) : onAdd(ingredient.id))}
-                        aria-pressed={isBread ? selected : undefined}
-                        aria-label={isBread ? undefined : `Adicionar ${ingredient.name}${count ? `, ${count} na pilha` : ""}`}
-                        className="flex h-full items-center gap-2 rounded-full pl-2 pr-4 active:scale-95"
-                      >
-                        <span aria-hidden className="size-5 shrink-0 rounded-full border-2 border-current" style={{ backgroundColor: ingredient.color }} />
-                        {ingredient.name}
-                        {!isBread && count > 0 ? (
-                          <span key={count} className="flex size-6 animate-pop items-center justify-center rounded-full bg-mustard text-xs font-bold text-char">
-                            {count}
-                          </span>
-                        ) : (
-                          <span className={cn("font-normal", selected ? "text-paper/70" : "text-char/50")}>{priceLabel}</span>
-                        )}
-                        {!isBread && (
-                          <span aria-hidden className="text-lg leading-none">
-                            +
-                          </span>
-                        )}
-                      </button>
-                    </div>
+                      ingredient={ingredient}
+                      price={price}
+                      selected={bread === ingredient.id}
+                      onClick={() => onBread(ingredient.id)}
+                    />
+                  ) : (
+                    <Tile
+                      key={ingredient.id}
+                      ingredient={ingredient}
+                      price={price}
+                      count={layers.filter((id) => id === ingredient.id).length}
+                      onClick={() => onAdd(ingredient.id)}
+                      onRemove={() => onRemove(ingredient.id)}
+                    />
                   );
                 })}
               </div>
@@ -103,6 +72,63 @@ export function IngredientPicker({ bread, layers, onBread, onAdd, onRemove }: In
           );
         })}
       </div>
+    </div>
+  );
+}
+
+interface TileProps {
+  ingredient: Ingredient;
+  price: number;
+  onClick: () => void;
+  selected?: boolean;
+  count?: number;
+  onRemove?: () => void;
+}
+
+function Tile({ ingredient, price, onClick, selected, count = 0, onRemove }: TileProps) {
+  const isCounter = onRemove !== undefined;
+  const on = isCounter ? count > 0 : selected;
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={onClick}
+        aria-pressed={isCounter ? undefined : selected}
+        aria-label={isCounter ? `Adicionar ${ingredient.name}${count ? `, ${count} na pilha` : ""}` : undefined}
+        className={cn(
+          "flex size-full min-h-28 flex-col items-start rounded-2xl border p-3 text-left transition active:scale-95",
+          on ? "border-mustard bg-mustard/10" : "border-paper/15 bg-paper/5 hover:border-paper/40",
+        )}
+      >
+        <span aria-hidden className="flex w-full items-start justify-between">
+          <span className="size-6 rounded-full border-2 border-paper/30" style={{ backgroundColor: ingredient.color }} />
+          {!isCounter && selected && (
+            <span className="flex size-6 animate-pop items-center justify-center rounded-full bg-mustard text-char">
+              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={3}>
+                <path d="m5 12 5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+          )}
+        </span>
+        <span className="mt-auto pt-3 text-sm font-semibold leading-tight">{ingredient.name}</span>
+        <span className="mt-1 font-display text-lg leading-none text-mustard">{price === 0 ? "grátis" : formatPrice(price)}</span>
+      </button>
+      {isCounter && count > 0 && (
+        <div className="absolute right-2 top-2 flex h-8 animate-pop items-center rounded-full bg-mustard text-char">
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label={`Tirar um ${ingredient.name}`}
+            className="flex size-8 items-center justify-center rounded-full text-lg font-bold leading-none transition hover:bg-char hover:text-paper active:scale-90"
+          >
+            −
+          </button>
+          <span key={count} aria-hidden className="animate-pop pr-3 text-sm font-bold tabular-nums">
+            {count}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

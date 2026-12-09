@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ButtonLink } from "@/app/components/ui/Button";
+import { inputStyles } from "@/app/components/ui/field";
 import { CloseButton, Sheet } from "@/app/components/ui/Sheet";
 import { cart, useCart, type CartState } from "@/app/lib/cart";
 import { cn } from "@/app/lib/cn";
@@ -17,9 +18,6 @@ const orderTypes: { value: OrderType; label: string }[] = [
   { value: "retirada", label: "Retirada" },
   { value: "mesa", label: "Comer aqui" },
 ];
-
-const inputClass =
-  "w-full rounded-2xl border-2 border-char/15 bg-white px-4 py-3 placeholder:text-char/40 focus:border-char focus:outline-none aria-invalid:border-ketchup";
 
 export function CartDrawer() {
   const state = useCart();
@@ -119,7 +117,7 @@ function CartContent({ state }: { state: CartState }) {
                   onChange={(event) => cart.setField("name", event.target.value)}
                   autoComplete="name"
                   aria-invalid={Boolean(showError("name"))}
-                  className={inputClass}
+                  className={inputStyles}
                 />
               </Field>
 
@@ -132,7 +130,7 @@ function CartContent({ state }: { state: CartState }) {
                     autoComplete="street-address"
                     placeholder="Rua, número, complemento"
                     aria-invalid={Boolean(showError("address"))}
-                    className={cn(inputClass, "resize-none")}
+                    className={cn(inputStyles, "resize-none")}
                   />
                 </Field>
               )}
@@ -145,7 +143,7 @@ function CartContent({ state }: { state: CartState }) {
                     inputMode="numeric"
                     placeholder="Número na plaquinha"
                     aria-invalid={Boolean(showError("table"))}
-                    className={inputClass}
+                    className={inputStyles}
                   />
                 </Field>
               )}

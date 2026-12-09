@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@/app/lib/cn";
+import { chipStyles } from "@/app/components/ui/Chip";
 import type { Tag } from "@/app/types/menu";
 
 const filters: { tag: Tag; label: string }[] = [
@@ -49,10 +49,7 @@ export function MenuFilters({ query, tag, onQueryChange, onTagChange }: MenuFilt
               type="button"
               aria-pressed={pressed}
               onClick={() => onTagChange(pressed ? null : filter.tag)}
-              className={cn(
-                "rounded-full border px-4 py-2 text-sm font-semibold transition active:scale-95",
-                pressed ? "border-paper bg-paper text-char" : "border-paper/20 text-paper hover:border-paper",
-              )}
+              className={chipStyles(pressed)}
             >
               {filter.label}
             </button>

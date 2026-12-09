@@ -56,7 +56,7 @@ export function BurgerStage({ bread, layers }: BurgerStageProps) {
       {!webgl ? (
         <div className="flex size-full flex-col items-center justify-center gap-4 p-6">
           <Image src={asset("/images/hero.webp")} alt="" width={1400} height={1209} sizes="20rem" className="h-auto w-3/4 max-w-xs" />
-          <p className="text-center text-sm text-char/60">Sem 3D por aqui, mas a lista monta igual.</p>
+          <p className="text-center text-sm text-paper/60">Sem 3D por aqui, mas a lista monta igual.</p>
         </div>
       ) : near ? (
         <BurgerScene bread={bread} layers={layers} active={visible} />
@@ -64,12 +64,12 @@ export function BurgerStage({ bread, layers }: BurgerStageProps) {
         <Message>Acendendo a brasa…</Message>
       )}
       {webgl && near && (
-        <p className="pointer-events-none absolute right-4 top-3 text-xs text-char/50">Arrasta pro lado pra girar</p>
+        <p className="pointer-events-none absolute right-4 top-3 text-xs text-paper/50">Arrasta pro lado pra girar</p>
       )}
     </div>
   );
 }
 
 function Message({ children }: { children: React.ReactNode }) {
-  return <div className="flex size-full items-center justify-center text-char/50">{children}</div>;
+  return <div className="flex size-full items-center justify-center text-paper/50">{children}</div>;
 }

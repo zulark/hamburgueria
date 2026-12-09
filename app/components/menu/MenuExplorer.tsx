@@ -82,7 +82,7 @@ export function MenuExplorer() {
         )}
 
         {extras.length > 0 && (
-          <div className="mt-24 grid gap-14 md:grid-cols-3 md:gap-10">
+          <div className="mt-24 flex flex-col gap-20">
             {extras.map((group) => (
               <MenuList
                 key={group.category.id}

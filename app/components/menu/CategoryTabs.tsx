@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { chipStyles } from "@/app/components/ui/Chip";
 import { Container } from "@/app/components/ui/Container";
-import { cn } from "@/app/lib/cn";
 import type { Category } from "@/app/types/menu";
 
 interface CategoryTabsProps {
@@ -31,12 +31,7 @@ export function CategoryTabs({ categories, active }: CategoryTabsProps) {
                 <a
                   href={`#${category.id}`}
                   aria-current={isActive ? "true" : undefined}
-                  className={cn(
-                    "block rounded-full border px-4 py-2 text-sm font-semibold transition",
-                    isActive
-                      ? "border-mustard bg-mustard text-char"
-                      : "border-paper/20 hover:border-mustard hover:text-mustard",
-                  )}
+                  className={chipStyles(isActive, "block")}
                 >
                   {category.name}
                 </a>

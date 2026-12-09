@@ -89,6 +89,6 @@ Cada push na `main` dispara o workflow `.github/workflows/deploy.yml`, que roda 
 
 ## Créditos
 
-Fotos de Jonathan Borba e vídeos de Italo Bicca e Florian Delée, do [Pexels](https://www.pexels.com/license/). A lista completa está em [CREDITS.md](CREDITS.md).
+Fotos dos burgers de Jonathan Borba, fotos do resto do cardápio de vários autores e vídeos de Italo Bicca e Florian Delée, todos do [Pexels](https://www.pexels.com/license/). A lista completa está em [CREDITS.md](CREDITS.md).
 
 BRASA 41 é uma marca fictícia, criada para portfólio. O telefone e o Instagram são de mentira.

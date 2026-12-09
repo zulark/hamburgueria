@@ -48,6 +48,7 @@ function ItemForm({ item, onClose, onAdd }: ItemFormProps) {
   const [note, setNote] = useState("");
 
   const acceptsAddons = item.category === "burgers";
+  const hasVisual = Boolean(item.image ?? item.photo);
   const total = unitPrice(item, addonIds) * quantity;
 
   const toggleAddon = (id: string) =>
@@ -62,8 +63,8 @@ function ItemForm({ item, onClose, onAdd }: ItemFormProps) {
       }}
     >
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className={cn("relative flex items-end justify-center bg-char px-6", item.image ? "pt-10" : "h-18")}>
-          {item.image && (
+        <div className={cn("relative flex items-end justify-center bg-char px-6", hasVisual ? "pt-10" : "h-18")}>
+          {item.image ? (
             <Image
               src={asset(item.image.src)}
               alt=""
@@ -72,11 +73,22 @@ function ItemForm({ item, onClose, onAdd }: ItemFormProps) {
               sizes="20rem"
               className="h-44 w-auto -mb-6 sm:h-52"
             />
+          ) : (
+            item.photo && (
+              <Image
+                src={asset(item.photo)}
+                alt=""
+                width={640}
+                height={640}
+                sizes="15rem"
+                className="-mb-6 size-52 rounded-3xl object-cover shadow-xl sm:size-60"
+              />
+            )
           )}
           <CloseButton onClick={onClose} className="absolute right-4 top-4 bg-paper/10 text-paper hover:bg-paper hover:text-char" />
         </div>
 
-        <div className={cn("flex flex-col gap-6 p-6", item.image && "pt-10")}>
+        <div className={cn("flex flex-col gap-6 p-6", hasVisual && "pt-10")}>
           <div>
             <div className="flex items-baseline justify-between gap-4">
               <h2 id="item-dialog-titulo" className="font-display text-4xl leading-none">

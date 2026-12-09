@@ -69,6 +69,7 @@ export const menu: MenuItem[] = [
     name: "Batata frita da casa",
     price: 1600,
     tags: ["veggie"],
+    photo: "/images/menu/batata-da-casa.webp",
   },
   {
     id: "batata-cheddar-bacon",
@@ -76,6 +77,7 @@ export const menu: MenuItem[] = [
     name: "Batata com cheddar e bacon",
     price: 2600,
     tags: ["mais-pedido"],
+    photo: "/images/menu/batata-cheddar-bacon.webp",
   },
   {
     id: "onion-rings",
@@ -83,6 +85,7 @@ export const menu: MenuItem[] = [
     name: "Onion rings",
     price: 2200,
     tags: ["veggie"],
+    photo: "/images/menu/onion-rings.webp",
   },
   {
     id: "nuggets",
@@ -90,6 +93,7 @@ export const menu: MenuItem[] = [
     name: "Nuggets de frango (8 un.)",
     price: 2100,
     tags: [],
+    photo: "/images/menu/nuggets.webp",
   },
   {
     id: "refrigerante",
@@ -97,6 +101,7 @@ export const menu: MenuItem[] = [
     name: "Refrigerante lata",
     price: 700,
     tags: [],
+    photo: "/images/menu/refrigerante.webp",
   },
   {
     id: "limonada",
@@ -104,6 +109,7 @@ export const menu: MenuItem[] = [
     name: "Limonada da casa",
     price: 1200,
     tags: [],
+    photo: "/images/menu/limonada.webp",
   },
   {
     id: "milkshake",
@@ -112,6 +118,7 @@ export const menu: MenuItem[] = [
     price: 2200,
     tags: [],
     options: ["Baunilha", "Chocolate", "Doce de leite"],
+    photo: "/images/menu/milkshake.webp",
   },
   {
     id: "cerveja",
@@ -119,6 +126,7 @@ export const menu: MenuItem[] = [
     name: "Cerveja artesanal local",
     price: 1900,
     tags: [],
+    photo: "/images/menu/cerveja.webp",
   },
   {
     id: "cookie",
@@ -126,6 +134,7 @@ export const menu: MenuItem[] = [
     name: "Cookie quente com sorvete",
     price: 1800,
     tags: [],
+    photo: "/images/menu/cookie.webp",
   },
   {
     id: "brownie",
@@ -134,6 +143,7 @@ export const menu: MenuItem[] = [
     price: 1600,
     tags: [],
     soldOut: true,
+    photo: "/images/menu/brownie.webp",
   },
 ];
 
