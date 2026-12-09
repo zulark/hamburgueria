@@ -2,7 +2,7 @@
 
 import { useReducer } from "react";
 import { defaultBurger } from "@/app/data/builder";
-import { builderReducer, burgerName, burgerPrice, expandLayers, initBuilder, orderBlocker } from "@/app/lib/builder";
+import { builderReducer, burgerName, burgerPrice, initBuilder, layerIds, orderBlocker } from "@/app/lib/builder";
 import { cart } from "@/app/lib/cart";
 import { formatPrice } from "@/app/lib/format";
 import { CUSTOM_ITEM_ID } from "@/app/lib/order";
@@ -12,13 +12,13 @@ import { LayerList } from "./LayerList";
 
 export function Builder() {
   const [state, dispatch] = useReducer(builderReducer, defaultBurger, initBuilder);
-  const layerIds = expandLayers(state.layers);
-  const total = burgerPrice({ bread: state.bread, layers: layerIds });
-  const blocker = orderBlocker(layerIds);
+  const ids = layerIds(state.layers);
+  const total = burgerPrice({ bread: state.bread, layers: ids });
+  const blocker = orderBlocker(ids);
 
   const send = () => {
     if (blocker) return;
-    const custom = { name: state.name.trim(), bread: state.bread, layers: layerIds };
+    const custom = { name: state.name.trim(), bread: state.bread, layers: ids };
     cart.add({ itemId: CUSTOM_ITEM_ID, quantity: 1, addonIds: [], custom }, burgerName(custom.name));
   };
 
@@ -38,7 +38,7 @@ export function Builder() {
 
         <IngredientPicker
           bread={state.bread}
-          layers={layerIds}
+          layers={ids}
           onBread={(id) => dispatch({ type: "bread", id })}
           onAdd={(id) => dispatch({ type: "add", id })}
           onRemove={(id) => dispatch({ type: "decrement", id })}
@@ -51,7 +51,7 @@ export function Builder() {
         <LayerList
           bread={state.bread}
           layers={state.layers}
-          onQuantity={(uid, quantity) => dispatch({ type: "quantity", uid, quantity })}
+          onRemove={(uid) => dispatch({ type: "remove", uid })}
           onReorder={(uid, index) => dispatch({ type: "reorder", uid, index })}
         />
 

@@ -4,7 +4,6 @@ import type { CustomBurger, Ingredient } from "@/app/types/builder";
 export interface Layer {
   uid: number;
   id: string;
-  quantity: number;
 }
 
 export interface BuilderState {
@@ -18,7 +17,7 @@ export interface BuilderState {
 export type BuilderAction =
   | { type: "add"; id: string }
   | { type: "decrement"; id: string }
-  | { type: "quantity"; uid: number; quantity: number }
+  | { type: "remove"; uid: number }
   | { type: "reorder"; uid: number; index: number }
   | { type: "bread"; id: string }
   | { type: "name"; value: string }
@@ -32,8 +31,8 @@ function groupOf(id: string) {
   return findIngredient(id)?.group;
 }
 
-export function expandLayers(layers: Layer[]) {
-  return layers.flatMap((layer) => Array.from({ length: layer.quantity }, () => layer.id));
+export function layerIds(layers: Layer[]) {
+  return layers.map((layer) => layer.id);
 }
 
 export function countGroup(layers: string[], group: Ingredient["group"]) {
@@ -68,51 +67,32 @@ export function burgerName(name: string) {
 }
 
 export function initBuilder(burger: Omit<CustomBurger, "name">, firstUid = 0): BuilderState {
-  const layers = burger.layers.reduce<Layer[]>((list, id) => {
-    const last = list.at(-1);
-    if (last?.id === id) return [...list.slice(0, -1), { ...last, quantity: last.quantity + 1 }];
-    return [...list, { uid: firstUid + list.length, id, quantity: 1 }];
-  }, []);
+  const layers = burger.layers.map((id, index) => ({ uid: firstUid + index, id }));
   return { name: "", bread: burger.bread, layers, nextUid: firstUid + layers.length, warning: null };
 }
 
-function changeQuantity(state: BuilderState, uid: number, quantity: number): BuilderState {
-  const layer = state.layers.find((entry) => entry.uid === uid);
-  if (!layer) return state;
-  if (quantity > layer.quantity) {
-    const blocker = addBlocker(expandLayers(state.layers), layer.id);
-    if (blocker) return { ...state, warning: blocker };
-  }
-  return {
-    ...state,
-    layers:
-      quantity <= 0
-        ? state.layers.filter((entry) => entry.uid !== uid)
-        : state.layers.map((entry) => (entry.uid === uid ? { ...entry, quantity } : entry)),
-    warning: null,
-  };
+function removeLayer(state: BuilderState, uid: number): BuilderState {
+  return { ...state, layers: state.layers.filter((entry) => entry.uid !== uid), warning: null };
 }
 
 export function builderReducer(state: BuilderState, action: BuilderAction): BuilderState {
   switch (action.type) {
     case "add": {
-      const existing = state.layers.findLast((layer) => layer.id === action.id);
-      if (existing) return changeQuantity(state, existing.uid, existing.quantity + 1);
-      const blocker = addBlocker(expandLayers(state.layers), action.id);
+      const blocker = addBlocker(layerIds(state.layers), action.id);
       if (blocker) return { ...state, warning: blocker };
       return {
         ...state,
-        layers: [...state.layers, { uid: state.nextUid, id: action.id, quantity: 1 }],
+        layers: [...state.layers, { uid: state.nextUid, id: action.id }],
         nextUid: state.nextUid + 1,
         warning: null,
       };
     }
     case "decrement": {
       const existing = state.layers.findLast((layer) => layer.id === action.id);
-      return existing ? changeQuantity(state, existing.uid, existing.quantity - 1) : state;
+      return existing ? removeLayer(state, existing.uid) : state;
     }
-    case "quantity":
-      return changeQuantity(state, action.uid, action.quantity);
+    case "remove":
+      return removeLayer(state, action.uid);
     case "reorder": {
       const layer = state.layers.find((entry) => entry.uid === action.uid);
       if (!layer) return state;

@@ -7,7 +7,7 @@ import { cn } from "@/app/lib/cn";
 interface LayerListProps {
   bread: string;
   layers: Layer[];
-  onQuantity: (uid: number, quantity: number) => void;
+  onRemove: (uid: number) => void;
   onReorder: (uid: number, index: number) => void;
 }
 
@@ -19,9 +19,7 @@ interface DragState {
   height: number;
 }
 
-const stepButton = "flex size-8 items-center justify-center rounded-full transition hover:bg-char hover:text-paper active:scale-90";
-
-export function LayerList({ bread, layers, onQuantity, onReorder }: LayerListProps) {
+export function LayerList({ bread, layers, onRemove, onReorder }: LayerListProps) {
   const [drag, setDrag] = useState<DragState | null>(null);
   const breadName = findIngredient(bread)?.name ?? "";
   const breadColor = findIngredient(bread)?.color;
@@ -92,33 +90,16 @@ export function LayerList({ bread, layers, onQuantity, onReorder }: LayerListPro
               </button>
               <span aria-hidden className="h-3 w-6 shrink-0 rounded-full" style={{ backgroundColor: ingredient.color }} />
               <span className="min-w-0 flex-1 truncate font-semibold">{ingredient.name}</span>
-              <div className="flex items-center rounded-full border-2 border-char/15">
-                <button
-                  type="button"
-                  onClick={() => onQuantity(layer.uid, layer.quantity - 1)}
-                  aria-label={layer.quantity === 1 ? `Tirar ${ingredient.name}` : `Diminuir ${ingredient.name}`}
-                  className={stepButton}
-                >
-                  {layer.quantity === 1 ? (
-                    <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2}>
-                      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  ) : (
-                    "−"
-                  )}
-                </button>
-                <span key={layer.quantity} className="w-5 animate-pop text-center text-sm font-bold tabular-nums">
-                  {layer.quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onQuantity(layer.uid, layer.quantity + 1)}
-                  aria-label={`Aumentar ${ingredient.name}`}
-                  className={stepButton}
-                >
-                  +
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => onRemove(layer.uid)}
+                aria-label={`Tirar ${ingredient.name}`}
+                className="flex size-10 shrink-0 items-center justify-center rounded-full text-char/50 transition hover:bg-ketchup hover:text-paper active:scale-90"
+              >
+                <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2}>
+                  <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
             </li>
           );
         })}

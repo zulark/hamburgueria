@@ -19,7 +19,7 @@ import type { Layer } from "@/app/lib/builder";
 import { bunModels, ingredientModel, type IngredientModel } from "./geometries";
 
 const GRAVITY = 30;
-const LID_GAP = 0.55;
+const LID_HOP = 1.1;
 const OUTLINE = "#1c1a17";
 
 function toonGradient() {
@@ -107,14 +107,13 @@ function Burger({ bread, layers, reduced }: { bread: string; layers: Layer[]; re
   const buns = bunModels(bread);
 
   const stack = useMemo(() => {
-    const copies = layers.flatMap((layer) => Array.from({ length: layer.quantity }, (_, copy) => ({ key: `${layer.uid}:${copy}`, id: layer.id })));
-    const placed = copies.reduce<{ key: string; model: IngredientModel; target: number }[]>((list, copy) => {
+    const placed = layers.reduce<{ key: string; model: IngredientModel; target: number }[]>((list, layer) => {
       const previous = list.at(-1);
       const target = previous ? previous.target + previous.model.height : buns.bottom.height;
-      return [...list, { key: copy.key, model: ingredientModel(copy.id), target }];
+      return [...list, { key: String(layer.uid), model: ingredientModel(layer.id), target }];
     }, []);
     const last = placed.at(-1);
-    return { placed, lid: (last ? last.target + last.model.height : buns.bottom.height) + LID_GAP };
+    return { placed, lid: last ? last.target + last.model.height : buns.bottom.height };
   }, [buns.bottom.height, layers]);
 
   return (
@@ -128,10 +127,8 @@ function Burger({ bread, layers, reduced }: { bread: string; layers: Layer[]; re
             <Model model={model} />
           </Falling>
         ))}
-        <Falling target={stack.lid} order={stack.placed.length + 1} reduced={reduced}>
-          <Bob reduced={reduced}>
-            <Model model={buns.top} />
-          </Bob>
+        <Falling target={stack.lid} order={stack.placed.length + 1} reduced={reduced} hop={LID_HOP}>
+          <Model model={buns.top} />
         </Falling>
       </Turntable>
     </>
@@ -159,12 +156,13 @@ interface FallingProps {
   target: number;
   order: number;
   reduced: boolean;
+  hop?: number;
   children: React.ReactNode;
 }
 
-function Falling({ target, order, reduced, children }: FallingProps) {
+function Falling({ target, order, reduced, hop, children }: FallingProps) {
   const ref = useRef<Group>(null);
-  const motion = useRef<{ y: number; v: number; squash: number } | null>(null);
+  const motion = useRef<{ y: number; v: number; squash: number; target: number } | null>(null);
 
   useFrame(({ clock }, delta) => {
     const group = ref.current;
@@ -174,9 +172,13 @@ function Falling({ target, order, reduced, children }: FallingProps) {
     if (!motion.current) {
       const intro = clock.elapsedTime < 0.4;
       const spawn = reduced ? 0 : intro ? 3 + order * 0.7 : 0.7;
-      motion.current = { y: target + spawn, v: 0, squash: 0 };
+      motion.current = { y: target + spawn, v: 0, squash: 0, target };
     }
     const m = motion.current;
+    if (hop && !reduced && target > m.target + 0.001) {
+      m.v = Math.max(m.v, Math.sqrt(2 * GRAVITY * Math.max(0, target - m.y + hop)));
+    }
+    m.target = target;
 
     if (reduced) {
       m.y = target;
@@ -198,14 +200,6 @@ function Falling({ target, order, reduced, children }: FallingProps) {
     group.scale.set(1 + m.squash * 0.4, 1 - m.squash, 1 + m.squash * 0.4);
   });
 
-  return <group ref={ref}>{children}</group>;
-}
-
-function Bob({ reduced, children }: { reduced: boolean; children: React.ReactNode }) {
-  const ref = useRef<Group>(null);
-  useFrame(({ clock }) => {
-    if (ref.current && !reduced) ref.current.position.y = Math.sin(clock.elapsedTime * 2.2) * 0.035;
-  });
   return <group ref={ref}>{children}</group>;
 }
 
