@@ -1,79 +1,26 @@
 "use client";
 
-import { Outlines, PerformanceMonitor } from "@react-three/drei";
+import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  CircleGeometry,
-  CylinderGeometry,
-  DataTexture,
-  DodecahedronGeometry,
-  DoubleSide,
-  FrontSide,
+  type DirectionalLight,
   type Group,
-  type MeshToonMaterial,
-  NearestFilter,
+  MathUtils,
+  Mesh,
+  type MeshStandardMaterial,
+  NeutralToneMapping,
+  type Object3D,
+  PMREMGenerator,
   type PointLight,
-  RedFormat,
-  TorusGeometry,
 } from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { Layer } from "@/app/lib/builder";
-import { bunModels, ingredientModel, random, type IngredientModel } from "./geometries";
+import { ingredients } from "@/app/data/builder";
+import { findIngredient, type Layer } from "@/app/lib/builder";
+import { GRILL, instantiate, type LayerInstance, modelHeight, preloadModel, useModel, useModels } from "./models";
+import { BASE, type BodySpec, LID, Stack, substance } from "./physics";
+import { studioScene } from "./studio";
 
-const GRAVITY = 30;
-const LID_HOP = 1.1;
-const LID_CLEARANCE = 0.16;
-const OUTLINE = "#1c1a17";
-
-function toonGradient() {
-  const texture = new DataTexture(new Uint8Array([110, 190, 255]), 3, 1, RedFormat);
-  texture.minFilter = NearestFilter;
-  texture.magFilter = NearestFilter;
-  texture.needsUpdate = true;
-  return texture;
-}
-
-const GRATE_RADIUS = 1.6;
-const COAL_DEPTH = -0.38;
-
-function grateGeometry() {
-  const ring = new TorusGeometry(GRATE_RADIUS, 0.05, 8, 64).rotateX(Math.PI / 2);
-  const bars = Array.from({ length: 11 }, (_, index) => {
-    const z = (index - 5) * 0.28;
-    const length = 2 * Math.sqrt(GRATE_RADIUS ** 2 - z ** 2);
-    return new CylinderGeometry(0.028, 0.028, length, 8).rotateZ(Math.PI / 2).translate(0, 0, z);
-  });
-  return mergeGeometries([ring, ...bars]).translate(0, -0.03, 0);
-}
-
-function coalGeometry() {
-  const rand = random(41);
-  const lumps = Array.from({ length: 46 }, () => {
-    const angle = rand() * Math.PI * 2;
-    const distance = Math.sqrt(rand()) * (GRATE_RADIUS - 0.25);
-    const size = 0.13 + rand() * 0.11;
-    return new DodecahedronGeometry(size)
-      .scale(1, 0.6, 1)
-      .rotateY(rand() * Math.PI)
-      .translate(Math.cos(angle) * distance, COAL_DEPTH + rand() * 0.05, Math.sin(angle) * distance);
-  });
-  return mergeGeometries(lumps);
-}
-
-function bedGeometry() {
-  return new CircleGeometry(GRATE_RADIUS - 0.05, 48).rotateX(-Math.PI / 2).translate(0, COAL_DEPTH - 0.06, 0);
-}
-
-function once<T>(make: () => T) {
-  let value: T | undefined;
-  return () => (value ??= make());
-}
-
-const gradient = once(toonGradient);
-const grate = once(grateGeometry);
-const coals = once(coalGeometry);
-const bed = once(bedGeometry);
+const EMBER_LIGHT = 6;
 
 function usePrefersReducedMotion() {
   const [reduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -95,156 +42,236 @@ export default function BurgerScene({ bread, layers, active }: SceneProps) {
       dpr={[1, dpr]}
       frameloop={active ? "always" : "never"}
       camera={{ position: [0, 3, 8], fov: 30 }}
-      gl={{ antialias: true, alpha: true }}
+      gl={{ antialias: true, alpha: true, toneMapping: NeutralToneMapping }}
+      shadows="percentage"
       className="cursor-grab active:cursor-grabbing"
       style={{ touchAction: "pan-y" }}
       aria-hidden
     >
       <PerformanceMonitor onDecline={() => setDpr(1)} />
-      <ambientLight intensity={1.1} color="#ffe6c8" />
-      <directionalLight position={[3, 6, 4]} intensity={2.2} color="#ffd9a0" />
-      <directionalLight position={[-4, 2, -3]} intensity={1} color="#ff8a3d" />
-      <Burger bread={bread} layers={layers} reduced={reduced} />
+      <Suspense fallback={null}>
+        <Burger bread={bread} layers={layers} reduced={reduced} />
+        <Studio />
+      </Suspense>
     </Canvas>
   );
 }
 
-function Burger({ bread, layers, reduced }: { bread: string; layers: Layer[]; reduced: boolean }) {
-  const buns = bunModels(bread);
+/** Luz ambiente e reflexos: o estúdio é desenhado uma vez, vira mapa de ambiente e é descartado. */
+function Studio() {
+  const gl = useThree((state) => state.gl);
+  const environment = useMemo(() => {
+    const generator = new PMREMGenerator(gl);
+    const studio = studioScene();
+    const { texture } = generator.fromScene(studio.scene, 0.03);
+    studio.dispose();
+    generator.dispose();
+    return texture;
+  }, [gl]);
 
-  const stack = useMemo(() => {
-    const placed = layers.reduce<{ key: string; model: IngredientModel; target: number }[]>((list, layer) => {
-      const previous = list.at(-1);
-      const target = previous ? previous.target + previous.model.height : buns.bottom.height;
-      return [...list, { key: String(layer.uid), model: ingredientModel(layer.id), target }];
-    }, []);
-    const last = placed.at(-1);
-    return { placed, lid: last ? last.target + last.model.height : buns.bottom.height };
-  }, [buns.bottom.height, layers]);
+  return <primitive object={environment} attach="environment" />;
+}
+
+interface View {
+  group: Group;
+  instance: LayerInstance;
+}
+
+type Register = (key: string, view: View | null) => void;
+
+function Burger({ bread, layers, reduced }: { bread: string; layers: Layer[]; reduced: boolean }) {
+  const [stack] = useState(() => new Stack(reduced));
+  const [views] = useState(() => new Map<string, View>());
+  const [heights, setHeights] = useState<Record<string, number>>({});
+
+  // o lanche inicial espera ficar completo; o que entra depois carrega sozinho
+  const [initial] = useState(() => [...new Set([bread, ...layers.map((layer) => layer.id)])]);
+  useModels(initial);
+
+  const [actions] = useState(() => ({
+    register: ((key, view) => {
+      if (view) views.set(key, view);
+      else views.delete(key);
+    }) satisfies Register,
+    measure: (key: string, height: number) =>
+      setHeights((current) => (current[key] === height ? current : { ...current, [key]: height })),
+  }));
+
+  const specs = useMemo(() => {
+    const spec = (key: string, id: string): BodySpec | null => {
+      const height = heights[key];
+      const group = findIngredient(id)?.group;
+      if (!height || !group) return null;
+      return { key, height, substance: substance(id, group), hot: group === "carne", melts: group === "queijo" };
+    };
+    const base = spec(BASE, bread);
+    const lid = spec(LID, bread);
+    if (!base || !lid) return null;
+    return [base, ...layers.map((layer) => spec(String(layer.uid), layer.id)), lid].filter((entry) => entry !== null);
+  }, [bread, heights, layers]);
+
+  const previousBread = useRef(bread);
+  useLayoutEffect(() => {
+    if (!specs) return;
+    stack.sync(specs);
+    if (previousBread.current !== bread) stack.hop();
+    previousBread.current = bread;
+  }, [bread, specs, stack]);
+
+  useEffect(() => {
+    // os outros ingredientes vêm quando o navegador estiver à toa
+    const queue = ingredients.map((ingredient) => ingredient.id).filter((id) => !initial.includes(id));
+    let timer = 0;
+    const next = () => {
+      const id = queue.shift();
+      if (!id) return;
+      preloadModel(id);
+      timer = window.setTimeout(next, 250);
+    };
+    timer = window.setTimeout(next, 1500);
+    return () => window.clearTimeout(timer);
+  }, [initial]);
+
+  useFrame((_, delta) => {
+    stack.update(delta);
+    for (const body of stack.bodies) {
+      const view = views.get(body.key);
+      if (!view) continue;
+      const { group, instance } = view;
+      group.visible = body.delay <= 0;
+      group.position.set(body.x, body.y, body.z);
+      group.rotation.set(body.tiltX, 0, body.tiltZ);
+      const squash = body.squash * 0.85;
+      group.scale.set(1 + squash * 0.12, 1 - squash, 1 + squash * 0.12);
+      instance.flop.value = body.flop;
+      const melt = MathUtils.smoothstep(body.melt, 0, 1);
+      for (const mesh of instance.meltable) if (mesh.morphTargetInfluences) mesh.morphTargetInfluences[0] = melt;
+    }
+  });
+
+  const total = specs ? specs.reduce((sum, spec) => sum + spec.height, 0) : 2;
 
   return (
     <>
-      <CameraRig height={stack.lid + buns.top.height} />
-      <Turntable reduced={reduced}>
+      <CameraRig height={total} />
+      <KeyLight height={total} />
+      <Turntable reduced={reduced} stack={stack}>
         <Grill reduced={reduced} />
-        <Model model={buns.bottom} />
-        {stack.placed.map(({ key, model, target }, index) => (
-          <Falling key={key} target={target} order={index} reduced={reduced}>
-            <Model model={model} />
-          </Falling>
+        <LayerModel key={`${BASE}-${bread}`} bodyKey={BASE} id={bread} part="base" {...actions} />
+        {layers.map((layer) => (
+          <Suspense key={layer.uid} fallback={null}>
+            <LayerModel bodyKey={String(layer.uid)} id={layer.id} {...actions} />
+          </Suspense>
         ))}
-        <Falling target={stack.lid} order={stack.placed.length + 1} reduced={reduced} hop={LID_HOP}>
-          <Model model={buns.top} />
-        </Falling>
+        <LayerModel key={`${LID}-${bread}`} bodyKey={LID} id={bread} part="topo" {...actions} />
       </Turntable>
     </>
   );
 }
 
-function Model({ model }: { model: IngredientModel }) {
-  return model.parts.map((part, index) => (
-    <mesh key={index} geometry={part.geometry}>
-      <meshToonMaterial color={part.color} gradientMap={gradient()} side={part.doubleSided ? DoubleSide : FrontSide} />
-      <Outlines thickness={0.03} color={OUTLINE} />
-    </mesh>
-  ));
+interface LayerModelProps {
+  bodyKey: string;
+  id: string;
+  part?: string;
+  register: Register;
+  measure: (key: string, height: number) => void;
+}
+
+function LayerModel({ bodyKey, id, part, register, measure }: LayerModelProps) {
+  const ref = useRef<Group>(null);
+  const scene = useModel(id);
+  const source: Object3D = (part && scene.getObjectByName(part)) || scene;
+  const instance = useMemo(() => instantiate(source, id), [id, source]);
+
+  useLayoutEffect(() => {
+    if (!ref.current) return;
+    register(bodyKey, { group: ref.current, instance });
+    measure(bodyKey, modelHeight(source));
+    return () => {
+      register(bodyKey, null);
+      instance.dispose();
+    };
+  }, [bodyKey, instance, measure, register, source]);
+
+  return (
+    <group ref={ref} visible={false}>
+      <primitive object={instance.object} />
+    </group>
+  );
+}
+
+function KeyLight({ height }: { height: number }) {
+  const light = useRef<DirectionalLight>(null);
+
+  useLayoutEffect(() => {
+    const camera = light.current?.shadow.camera;
+    if (!camera) return;
+    const reach = Math.max(2.2, height * 0.75 + 0.6);
+    Object.assign(camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 16 });
+    camera.updateProjectionMatrix();
+  }, [height]);
+
+  return (
+    <directionalLight
+      ref={light}
+      castShadow
+      position={[-3.2, 7 + height * 0.5, 4.6]}
+      intensity={1.45}
+      color="#fff4e6"
+      shadow-mapSize={[1024, 1024]}
+      shadow-bias={-0.0006}
+      shadow-normalBias={0.025}
+      shadow-radius={5}
+    />
+  );
 }
 
 function Grill({ reduced }: { reduced: boolean }) {
   const light = useRef<PointLight>(null);
-  const ember = useRef<MeshToonMaterial>(null);
+  const scene = useModel(GRILL);
+
+  const { object, embers } = useMemo(() => {
+    const object = scene.clone(true);
+    const embers: MeshStandardMaterial[] = [];
+    object.traverse((node) => {
+      if (!(node instanceof Mesh)) return;
+      node.receiveShadow = true;
+      node.castShadow = node.name === "grade";
+      const material = node.material as MeshStandardMaterial;
+      if (!material.emissiveMap) return;
+      node.material = material.clone();
+      embers.push(node.material as MeshStandardMaterial);
+    });
+    return { object, embers };
+  }, [scene]);
 
   useFrame(({ clock }) => {
-    if (reduced || !light.current || !ember.current) return;
-    const t = clock.elapsedTime;
-    const flicker = 1 + Math.sin(t * 7.3) * 0.12 + Math.sin(t * 13.1 + 1.7) * 0.08 + Math.sin(t * 2.1) * 0.1;
-    light.current.intensity = 5 * flicker;
-    ember.current.emissiveIntensity = 0.75 * flicker;
+    const t = reduced ? 0 : clock.elapsedTime;
+    const flicker = 1 + Math.sin(t * 7.3) * 0.07 + Math.sin(t * 13.1 + 1.7) * 0.05 + Math.sin(t * 2.1) * 0.12;
+    if (light.current) light.current.intensity = EMBER_LIGHT * flicker;
+    embers.forEach((material) => {
+      material.emissiveIntensity = 2.6 * flicker;
+    });
   });
 
   return (
     <group rotation={[0, 0.35, 0]}>
-      <pointLight ref={light} position={[0, COAL_DEPTH + 0.25, 0]} intensity={5} distance={4} decay={1.6} color="#ff6a1a" />
-      <mesh geometry={bed()}>
-        <meshBasicMaterial color="#2e0f08" />
-      </mesh>
-      <mesh geometry={coals()}>
-        <meshToonMaterial ref={ember} color="#2a1c16" emissive="#ff6a1a" emissiveIntensity={0.75} gradientMap={gradient()} />
-        <Outlines thickness={0.02} color={OUTLINE} />
-      </mesh>
-      <mesh geometry={grate()}>
-        <meshToonMaterial color="#3a332e" gradientMap={gradient()} />
-        <Outlines thickness={0.015} color={OUTLINE} />
-      </mesh>
+      <pointLight ref={light} position={[0, -0.2, 0]} intensity={EMBER_LIGHT} distance={4.5} decay={1.7} color="#ff6a1a" />
+      <primitive object={object} />
     </group>
   );
 }
 
-interface FallingProps {
-  target: number;
-  order: number;
+interface TurntableProps {
   reduced: boolean;
-  hop?: number;
+  stack: Stack;
   children: React.ReactNode;
 }
 
-function Falling({ target, order, reduced, hop, children }: FallingProps) {
-  const ref = useRef<Group>(null);
-  const motion = useRef<{ y: number; v: number; squash: number; target: number; wait: number } | null>(null);
-
-  useFrame(({ clock }, delta) => {
-    const group = ref.current;
-    if (!group) return;
-    const dt = Math.min(delta, 1 / 30);
-
-    if (!motion.current) {
-      const intro = clock.elapsedTime < 0.4;
-      const spawn = reduced ? 0 : intro ? 3 + order * 0.7 : 0.5;
-      const wait = reduced || intro || hop ? 0 : LID_CLEARANCE;
-      motion.current = { y: target + spawn, v: 0, squash: 0, target, wait };
-    }
-    const m = motion.current;
-    if (m.wait > 0) {
-      m.wait -= dt;
-      return;
-    }
-    group.visible = true;
-    if (hop && !reduced && target > m.target + 0.001) {
-      m.v = Math.max(m.v, Math.sqrt(2 * GRAVITY * Math.max(0, target - m.y + hop)));
-    }
-    m.target = target;
-
-    if (reduced) {
-      m.y = target;
-    } else if (m.y > target + 0.0005 || m.v > 0) {
-      m.v -= GRAVITY * dt;
-      m.y += m.v * dt;
-      if (m.y <= target && m.v <= 0) {
-        const impact = -m.v;
-        m.y = target;
-        m.v = impact > 1.5 ? impact * 0.3 : 0;
-        m.squash = Math.max(m.squash, Math.min(0.22, impact * 0.025));
-      }
-    } else {
-      m.y += (target - m.y) * Math.min(1, dt * 14);
-    }
-
-    m.squash *= Math.exp(-dt * 9);
-    group.position.y = m.y;
-    group.scale.set(1 + m.squash * 0.4, 1 - m.squash, 1 + m.squash * 0.4);
-  });
-
-  return (
-    <group ref={ref} visible={false}>
-      {children}
-    </group>
-  );
-}
-
-function Turntable({ reduced, children }: { reduced: boolean; children: React.ReactNode }) {
+function Turntable({ reduced, stack, children }: TurntableProps) {
   const ref = useRef<Group>(null);
   const element = useThree((state) => state.gl.domElement);
-  const drag = useRef({ active: false, mouse: false, x: 0, y: 0, yaw: -0.4, tilt: 0, idleSince: 0 });
+  const drag = useRef({ active: false, mouse: false, x: 0, y: 0, travel: 0, yaw: -0.4, tilt: 0, idleSince: 0 });
 
   useEffect(() => {
     const state = drag.current;
@@ -253,38 +280,44 @@ function Turntable({ reduced, children }: { reduced: boolean; children: React.Re
       state.mouse = event.pointerType === "mouse";
       state.x = event.clientX;
       state.y = event.clientY;
+      state.travel = 0;
     };
     const move = (event: PointerEvent) => {
       if (!state.active) return;
-      state.yaw += (event.clientX - state.x) * 0.012;
-      if (state.mouse) state.tilt = Math.min(0.28, Math.max(-0.12, state.tilt + (event.clientY - state.y) * 0.004));
+      const dx = event.clientX - state.x;
+      const dy = event.clientY - state.y;
+      state.travel += Math.abs(dx) + Math.abs(dy);
+      state.yaw += dx * 0.012;
+      if (state.mouse) state.tilt = MathUtils.clamp(state.tilt + dy * 0.004, -0.12, 0.28);
       state.x = event.clientX;
       state.y = event.clientY;
     };
-    const up = () => {
+    const release = (event: PointerEvent) => {
+      if (state.active && event.type === "pointerup" && state.travel < 6) stack.press();
       state.active = false;
       state.idleSince = performance.now();
     };
     element.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-    window.addEventListener("pointercancel", up);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
     return () => {
       element.removeEventListener("pointerdown", down);
       window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", up);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
     };
-  }, [element]);
+  }, [element, stack]);
 
   useFrame((_, delta) => {
     const group = ref.current;
     if (!group) return;
     const state = drag.current;
-    if (!reduced && !state.active && performance.now() - state.idleSince > 1500) state.yaw += delta * 0.45;
+    if (!reduced && !state.active && performance.now() - state.idleSince > 1500) state.yaw += delta * 0.32;
     const ease = Math.min(1, delta * 10);
     group.rotation.y += (state.yaw - group.rotation.y) * ease;
     group.rotation.x += (state.tilt - group.rotation.x) * ease;
+    stack.aimFrom(group.rotation.y);
   });
 
   return <group ref={ref}>{children}</group>;
@@ -292,14 +325,14 @@ function Turntable({ reduced, children }: { reduced: boolean; children: React.Re
 
 function CameraRig({ height }: { height: number }) {
   const look = useRef(height * 0.42);
-  const elevation = 0.27;
+  const elevation = 0.25;
   const fovFactor = 2 * Math.tan((30 * Math.PI) / 360);
 
   useFrame(({ camera, size }, delta) => {
     const aspect = size.width / size.height;
     const distance = Math.max((height + 1.4) / fovFactor, 5.4 / (fovFactor * aspect));
     const ease = Math.min(1, delta * 4);
-    look.current += (height * 0.42 - look.current) * ease;
+    look.current += (height * 0.4 - look.current) * ease;
     camera.position.x += (0 - camera.position.x) * ease;
     camera.position.y += (look.current + Math.sin(elevation) * distance - camera.position.y) * ease;
     camera.position.z += (Math.cos(elevation) * distance - camera.position.z) * ease;
